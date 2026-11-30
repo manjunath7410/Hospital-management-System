@@ -1,5 +1,6 @@
 """Shared utility helpers for HMS."""
 
+from django.conf import settings
 from django.http import HttpRequest
 
 
@@ -7,12 +8,18 @@ def get_client_ip(request: HttpRequest | None) -> str | None:
     """
     Return the client IP address from the request.
 
-    Uses REMOTE_ADDR directly so untrusted clients cannot spoof X-Forwarded-For.
-    When deployed behind a trusted reverse proxy (e.g. Nginx), configure WSGI/proxy
-    headers safely or update this helper alongside trusted proxy validation.
+    Defaults to REMOTE_ADDR so untrusted clients cannot spoof X-Forwarded-For.
+    Set USE_X_FORWARDED_FOR=True only when deployed behind a trusted reverse proxy
+    (such as Nginx) that overwrites or strips incoming X-Forwarded-For headers.
     """
     if request is None:
         return None
+    if getattr(settings, "USE_X_FORWARDED_FOR", False):
+        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        if forwarded:
+            client_ip = forwarded.split(",")[0].strip()
+            if client_ip:
+                return client_ip
     ip = request.META.get("REMOTE_ADDR")
     return ip or None
 

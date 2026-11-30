@@ -265,5 +265,6 @@ CSRF_COOKIE_SAMESITE = "Lax"
 # ---------------------------------------------------------------------------
 # Security headers (tightened in prod.py)
 # ---------------------------------------------------------------------------
+USE_X_FORWARDED_FOR = env.bool("USE_X_FORWARDED_FOR", default=False)
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True

@@ -86,6 +86,16 @@ textarea:focus-visible,
     cursor: pointer;
 }
 
+/* HTMX indicator styles (avoids runtime inline <style> injection under strict CSP) */
+.htmx-indicator {
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+    opacity: 1;
+}
+
 @media print {
     header,
     footer,

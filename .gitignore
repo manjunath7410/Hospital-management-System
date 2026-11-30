@@ -43,3 +43,9 @@ htmlcov/
 
 # Docker
 *.override.yml
+
+# Database backups
+backups/
+*.dump
+*.dump.gz
+*.dump.gpg
