@@ -7,7 +7,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 
 from apps.accounts.roles import STAFF_ROLES
-from apps.appointments.models import BookingSource
+from apps.appointments.models import AppointmentStatus, BookingSource
+from apps.audit.models import AuditAction
 from apps.directory.models import Department, DoctorProfile
 from apps.patients.models import BloodGroup, Sex
 from apps.patients.selectors import list_linkable_online_users
@@ -495,4 +496,72 @@ class StaffUserUpdateForm(forms.Form):
     is_active = forms.BooleanField(
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+
+class AppointmentReportFilterForm(forms.Form):
+    start_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+    )
+    end_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+    )
+    department = forms.ModelChoiceField(
+        required=False,
+        queryset=Department.objects.none(),
+        empty_label="All departments",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    doctor = forms.ModelChoiceField(
+        required=False,
+        queryset=DoctorProfile.objects.none(),
+        empty_label="All doctors",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    status = forms.ChoiceField(
+        required=False,
+        choices=[("", "All statuses")] + list(AppointmentStatus.choices),
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    source = forms.ChoiceField(
+        required=False,
+        choices=[("", "All sources")] + list(BookingSource.choices),
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["department"].queryset = Department.objects.order_by("name")
+        self.fields["doctor"].queryset = DoctorProfile.objects.select_related(
+            "user", "department"
+        ).order_by("user__full_name")
+
+
+class AuditLogFilterForm(forms.Form):
+    action = forms.ChoiceField(
+        required=False,
+        choices=[("", "All actions")] + list(AuditAction.choices),
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    object_type = forms.CharField(
+        required=False,
+        max_length=64,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "e.g. Appointment, VisitNote"}
+        ),
+    )
+    actor = forms.CharField(
+        required=False,
+        max_length=120,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Email or name"}),
+    )
+    start_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+    )
+    end_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
     )

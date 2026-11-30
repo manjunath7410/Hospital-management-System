@@ -1,5 +1,7 @@
 """Staff portal views (protected by Staff2FAAndTimeoutMiddleware + role decorators)."""
 
+import csv
+import io
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -7,6 +9,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -24,6 +27,8 @@ from apps.accounts.services import (
 from apps.appointments.exceptions import BookingError
 from apps.appointments.models import AppointmentStatus, BookingSource
 from apps.appointments.selectors import (
+    build_appointment_report_queryset,
+    compute_appointment_report_metrics,
     get_admin_dashboard_summary,
     get_appointment_for_doctor,
     get_appointment_for_staff,
@@ -39,12 +44,14 @@ from apps.appointments.services import (
     checkin_appointment,
     complete_consultation,
     mark_noshow_appointment,
+    record_report_export_audit,
     reschedule_appointment,
     start_consultation,
 )
 from apps.audit.models import AuditAction
+from apps.audit.selectors import list_audit_logs
 from apps.audit.services import log_audit_event
-from apps.core.utils import get_client_ip
+from apps.core.utils import get_client_ip, sanitize_csv_cell
 from apps.directory.models import DoctorProfile
 from apps.directory.selectors import (
     get_department_for_admin,
@@ -96,6 +103,8 @@ from apps.scheduling.slots import get_hospital_timezone
 
 from .forms import (
     AdminExtraSessionForm,
+    AppointmentReportFilterForm,
+    AuditLogFilterForm,
     DepartmentForm,
     DoctorCreateForm,
     DoctorUpdateForm,
@@ -1231,4 +1240,145 @@ def admin_staff_edit_view(request, user_id):
         request,
         "staffportal/admin_staff_edit.html",
         {"target_user": target_user, "form": form},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Hospital Admin reports, CSV export & audit log viewer
+# ---------------------------------------------------------------------------
+
+
+def _extract_report_filters(form: AppointmentReportFilterForm) -> dict:
+    if not form.is_valid():
+        return {
+            "start_date": None,
+            "end_date": None,
+            "doctor_id": None,
+            "department_id": None,
+            "status": "",
+            "source": "",
+        }
+    cd = form.cleaned_data
+    return {
+        "start_date": cd.get("start_date"),
+        "end_date": cd.get("end_date"),
+        "doctor_id": cd["doctor"].id if cd.get("doctor") else None,
+        "department_id": cd["department"].id if cd.get("department") else None,
+        "status": cd.get("status") or "",
+        "source": cd.get("source") or "",
+    }
+
+
+@staff_2fa_required
+@role_required(ROLE_HOSPITAL_ADMIN)
+def admin_reports_view(request):
+    form = AppointmentReportFilterForm(request.GET or None)
+    filters = _extract_report_filters(form)
+    qs = build_appointment_report_queryset(**filters)
+    metrics = compute_appointment_report_metrics(qs)
+    page_obj = Paginator(qs, 20).get_page(request.GET.get("page"))
+
+    query_params = {k: v for k, v in request.GET.items() if k != "page" and v}
+    return render(
+        request,
+        "staffportal/admin_reports.html",
+        {
+            "form": form,
+            "metrics": metrics,
+            "page_obj": page_obj,
+            "query_prefix": urlencode(query_params),
+        },
+    )
+
+
+@staff_2fa_required
+@role_required(ROLE_HOSPITAL_ADMIN)
+@require_POST
+def admin_reports_export_view(request):
+    form = AppointmentReportFilterForm(request.POST)
+    filters = _extract_report_filters(form)
+    rows = list(build_appointment_report_queryset(**filters))
+    tz = get_hospital_timezone()
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Reference Code",
+            "Date (Hospital Time)",
+            "Start Time",
+            "End Time",
+            "Department",
+            "Doctor",
+            "Patient MRN",
+            "Patient Name",
+            "Source",
+            "Status",
+            "Needs Reschedule",
+        ]
+    )
+    for appt in rows:
+        local_start = appt.start_at.astimezone(tz)
+        local_end = appt.end_at.astimezone(tz)
+        writer.writerow(
+            [
+                sanitize_csv_cell(appt.ref_code),
+                local_start.strftime("%Y-%m-%d"),
+                local_start.strftime("%H:%M"),
+                local_end.strftime("%H:%M"),
+                sanitize_csv_cell(appt.doctor.department.name),
+                sanitize_csv_cell(appt.doctor.user.full_name),
+                sanitize_csv_cell(appt.patient.mrn),
+                sanitize_csv_cell(appt.patient.name),
+                sanitize_csv_cell(appt.get_source_display()),
+                sanitize_csv_cell(appt.get_status_display()),
+                "Yes" if appt.needs_reschedule else "No",
+            ]
+        )
+
+    record_report_export_audit(
+        actor=request.user,
+        row_count=len(rows),
+        filters={
+            "start_date": filters["start_date"].isoformat() if filters["start_date"] else "",
+            "end_date": filters["end_date"].isoformat() if filters["end_date"] else "",
+            "doctor_id": str(filters["doctor_id"]) if filters["doctor_id"] else "",
+            "department_id": str(filters["department_id"]) if filters["department_id"] else "",
+            "status": filters["status"],
+            "source": filters["source"],
+        },
+        ip_address=get_client_ip(request),
+    )
+
+    response = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="appointments-report.csv"'
+    return response
+
+
+@staff_2fa_required
+@role_required(ROLE_HOSPITAL_ADMIN)
+def admin_audit_logs_view(request):
+    form = AuditLogFilterForm(request.GET or None)
+    if form.is_valid():
+        cd = form.cleaned_data
+        qs = list_audit_logs(
+            action=cd.get("action") or "",
+            object_type=cd.get("object_type") or "",
+            actor_query=cd.get("actor") or "",
+            start_date=cd.get("start_date"),
+            end_date=cd.get("end_date"),
+        )
+    else:
+        qs = list_audit_logs()
+
+    page_obj = Paginator(qs, 20).get_page(request.GET.get("page"))
+    query_params = {k: v for k, v in request.GET.items() if k != "page" and v}
+    return render(
+        request,
+        "staffportal/admin_audit_logs.html",
+        {
+            "form": form,
+            "page_obj": page_obj,
+            "query_prefix": urlencode(query_params),
+        },
     )

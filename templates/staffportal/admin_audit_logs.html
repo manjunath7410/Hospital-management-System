@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log Viewer — Hospital Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Security &amp; Operations Audit Log</h1>
+        <p class="text-muted mb-0">Append-only, read-only trail (contains no clinical note content).</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_dashboard' %}">Back to Dashboard</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label" for="{{ form.action.id_for_label }}">Action</label>
+                {{ form.action }}
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label" for="{{ form.object_type.id_for_label }}">Object Type</label>
+                {{ form.object_type }}
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label" for="{{ form.actor.id_for_label }}">Actor</label>
+                {{ form.actor }}
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="{{ form.start_date.id_for_label }}">From</label>
+                {{ form.start_date }}
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="{{ form.end_date.id_for_label }}">To</label>
+                {{ form.end_date }}
+            </div>
+            <div class="col-12 d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary-hms">Filter Logs</button>
+                <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_audit_logs' %}">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Timestamp (Hospital Time)</th>
+                        <th>Action</th>
+                        <th>Actor</th>
+                        <th>Object</th>
+                        <th>IP &amp; Metadata</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in page_obj %}
+                    <tr>
+                        <td class="small">{{ entry.timestamp|date:"Y-m-d H:i:s" }}</td>
+                        <td><span class="badge text-bg-light border text-dark">{{ entry.get_action_display }}</span></td>
+                        <td>
+                            {% if entry.actor %}
+                                <div>{{ entry.actor.full_name }}</div>
+                                <div class="small text-muted">{{ entry.actor.email }}</div>
+                            {% else %}
+                                <span class="text-muted small">System / Anonymous</span>
+                            {% endif %}
+                        </td>
+                        <td class="small">
+                            <div>{{ entry.object_type|default:"—" }}</div>
+                            <div class="text-muted text-break">{{ entry.object_id|default:"" }}</div>
+                        </td>
+                        <td class="small">
+                            <div>{{ entry.ip_address|default:"—" }}</div>
+                            {% if entry.metadata %}
+                                <code class="small">{{ entry.metadata }}</code>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-muted">No audit log entries match the selected filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "includes/pagination.html" with page_obj=page_obj query_prefix=query_prefix %}
+    </div>
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime, time, timedelta
 
-from django.db.models import Count, QuerySet
+from django.db.models import Count, Q, QuerySet
 from django.http import Http404
 from django.utils import timezone
 
@@ -12,7 +12,7 @@ from apps.patients.models import PatientProfile
 from apps.scheduling.models import ApprovalStatus, ScheduleException
 from apps.scheduling.slots import TimeSlot, generate_slots_for_date, get_hospital_timezone
 
-from .models import Appointment, AppointmentStatus
+from .models import Appointment, AppointmentStatus, BookingSource
 
 
 def get_doctor_busy_intervals_for_date(
@@ -218,4 +218,65 @@ def get_admin_dashboard_summary() -> dict:
         "active_doctors_count": DoctorProfile.objects.filter(is_active=True).count(),
         "active_departments_count": Department.objects.filter(is_active=True).count(),
         "active_patients_count": PatientProfile.objects.filter(is_active=True).count(),
+    }
+
+
+def build_appointment_report_queryset(
+    *,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    doctor_id=None,
+    department_id=None,
+    status: str = "",
+    source: str = "",
+) -> QuerySet[Appointment]:
+    """Return filtered non-clinical Appointment queryset for operational reports."""
+    tz = get_hospital_timezone()
+    qs = Appointment.objects.select_related(
+        "patient",
+        "doctor",
+        "doctor__user",
+        "doctor__department",
+    ).order_by("-start_at")
+
+    if start_date is not None:
+        start_utc = datetime.combine(start_date, time.min, tzinfo=tz).astimezone(UTC)
+        qs = qs.filter(start_at__gte=start_utc)
+    if end_date is not None:
+        end_utc = (datetime.combine(end_date, time.min, tzinfo=tz) + timedelta(days=1)).astimezone(
+            UTC
+        )
+        qs = qs.filter(start_at__lt=end_utc)
+    if doctor_id:
+        qs = qs.filter(doctor_id=doctor_id)
+    if department_id:
+        qs = qs.filter(doctor__department_id=department_id)
+    if status:
+        qs = qs.filter(status=status)
+    if source:
+        qs = qs.filter(source=source)
+    return qs
+
+
+def compute_appointment_report_metrics(qs: QuerySet[Appointment]) -> dict:
+    """Compute counts, cancellation/no-show rates, and source breakdown via DB aggregation."""
+    agg = qs.aggregate(
+        total=Count("id"),
+        scheduled=Count("id", filter=Q(status=AppointmentStatus.SCHEDULED)),
+        checked_in=Count("id", filter=Q(status=AppointmentStatus.CHECKED_IN)),
+        in_consultation=Count("id", filter=Q(status=AppointmentStatus.IN_CONSULTATION)),
+        completed=Count("id", filter=Q(status=AppointmentStatus.COMPLETED)),
+        cancelled=Count("id", filter=Q(status=AppointmentStatus.CANCELLED)),
+        no_show=Count("id", filter=Q(status=AppointmentStatus.NO_SHOW)),
+        source_online=Count("id", filter=Q(source=BookingSource.ONLINE)),
+        source_phone=Count("id", filter=Q(source=BookingSource.PHONE)),
+        source_walk_in=Count("id", filter=Q(source=BookingSource.WALK_IN)),
+    )
+    total = agg["total"] or 0
+    cancellation_rate = round((agg["cancelled"] / total) * 100, 1) if total else 0.0
+    noshow_rate = round((agg["no_show"] / total) * 100, 1) if total else 0.0
+    return {
+        **agg,
+        "cancellation_rate": cancellation_rate,
+        "noshow_rate": noshow_rate,
     }

@@ -776,3 +776,25 @@ def flag_affected_appointments_for_weekly_schedule_removal(
             actor=actor,
             reason="Weekly schedule session removed",
         )
+
+
+def record_report_export_audit(
+    *,
+    actor,
+    row_count: int,
+    filters: dict[str, str],
+    ip_address: str | None = None,
+) -> None:
+    """Write an AuditLog entry whenever an admin exports appointment report CSV."""
+    with transaction.atomic():
+        log_audit_event(
+            action=AuditAction.DATA_EXPORTED,
+            actor=actor,
+            object_type="AppointmentReportCSV",
+            object_id="appointments-report",
+            ip_address=ip_address,
+            metadata={
+                "row_count": row_count,
+                "filters": {k: v for k, v in filters.items() if v},
+            },
+        )

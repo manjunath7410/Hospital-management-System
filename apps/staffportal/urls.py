@@ -114,6 +114,9 @@ urlpatterns = [
     path("doctor/leave/", views.doctor_leave_request_view, name="doctor_leave"),
     # Hospital Admin directory, staff & scheduling
     path("admin/dashboard/", views.admin_dashboard_view, name="admin_dashboard"),
+    path("admin/reports/", views.admin_reports_view, name="admin_reports"),
+    path("admin/reports/export/", views.admin_reports_export_view, name="admin_reports_export"),
+    path("admin/audit-logs/", views.admin_audit_logs_view, name="admin_audit_logs"),
     path("admin/staff/", views.admin_staff_list_view, name="admin_staff_list"),
     path("admin/staff/<uuid:user_id>/", views.admin_staff_edit_view, name="admin_staff_edit"),
     path("admin/departments/", views.admin_departments_view, name="admin_departments"),
