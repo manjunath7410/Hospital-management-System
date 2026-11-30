@@ -5,7 +5,9 @@ from django.urls import include, path
 urlpatterns = [
     path(settings.DJANGO_ADMIN_URL, admin.site.urls),
     path("health/", include("apps.core.urls", namespace="core")),
-    # Phase 2+: auth, portal, staffportal URLs added here
+    path("", include("apps.accounts.urls", namespace="accounts")),
+    path("", include("apps.portal.urls", namespace="portal")),
+    path("staff/", include("apps.staffportal.urls", namespace="staffportal")),
 ]
 
 # Custom error handlers

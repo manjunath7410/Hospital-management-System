@@ -35,6 +35,15 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # Disable axes so login tests don't block each other
 AXES_ENABLED = False
 
+# Disable rate limiting in general tests (enabled explicitly in rate-limit tests)
+RATELIMIT_ENABLED = False
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    }
+}
+
 # Capture emails in memory
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 

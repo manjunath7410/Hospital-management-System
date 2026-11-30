@@ -82,6 +82,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "axes.middleware.AxesMiddleware",
+    "apps.accounts.middleware.Staff2FAAndTimeoutMiddleware",
+    "apps.accounts.middleware.NoCacheAuthenticatedMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -217,6 +219,20 @@ AXES_ENABLED = env("AXES_ENABLED")
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 1  # hours
 AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_USERNAME_CALLABLE = "apps.accounts.roles.normalize_axes_username"
+AXES_LOCKOUT_TEMPLATE = "accounts/lockout.html"
+
+# ---------------------------------------------------------------------------
+# Rate limiting (registration, password reset, booking)
+# ---------------------------------------------------------------------------
+RATELIMIT_ENABLED = True
+RATELIMIT_REGISTER_LIMIT = 5
+RATELIMIT_REGISTER_WINDOW = 300
+RATELIMIT_RESET_LIMIT = 5
+RATELIMIT_RESET_WINDOW = 300
+RATELIMIT_BOOKING_LIMIT = 15
+RATELIMIT_BOOKING_WINDOW = 300
 
 # ---------------------------------------------------------------------------
 # Booking rules — read by services, never hard-coded there
