@@ -1,0 +1,19 @@
+# Pinned runtime dependencies for Hospital Management System (Django 5.2 LTS)
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+asgiref==3.13.0
+cffi==2.1.1
+Django==5.2.19
+django-axes==9.1.0
+django-csp==4.0
+django-environ==0.14.0
+django-otp==1.7.5
+gunicorn==27.0.1
+packaging==26.4
+pillow==13.0.0
+psycopg2-binary==2.9.13
+pycparser==3.12
+qrcode==8.2
+sqlparse==0.6.1
+tzdata==2026.6
+whitenoise==6.12.0

@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=72", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hms"
+version = "0.1.0"
+description = "Hospital Management System"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2,<5.3",
+    "django-environ>=0.11",
+    "psycopg2-binary>=2.9",
+    "argon2-cffi>=23.1",
+    "django-axes>=7.0",
+    "django-otp>=1.5",
+    "qrcode[pil]>=7.4",
+    "django-csp>=3.8",
+    "whitenoise>=6.7",
+    "gunicorn>=22.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "factory-boy>=3.3",
+    "coverage[toml]>=7.6",
+    "pytest-cov>=6.0",
+    "ruff>=0.9",
+    "pip-audit>=2.7",
+    "freezegun>=1.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["apps*", "config*"]
+
+# ---------------------------------------------------------------------------
+# Ruff – linter and formatter
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "DJ"]
+ignore = [
+    "DJ001",  # null=True on CharField: some fields legitimately need it
+]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F401", "F403", "F811"]  # star imports between settings files
+"apps/*/migrations/*.py" = ["E501"]
+
+# ---------------------------------------------------------------------------
+# Pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests", "apps"]
+addopts = "--tb=short -v"
+
+# ---------------------------------------------------------------------------
+# Coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/test_*.py", "*/tests/*"]
+
+[tool.coverage.report]
+skip_empty = true
+show_missing = true
+fail_under = 80
