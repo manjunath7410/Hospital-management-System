@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Reschedule {{ appointment.ref_code }} — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a class="text-decoration-none" href="{% url 'portal:appointment_detail' appointment.id %}">&larr; Back to Appointment {{ appointment.ref_code }}</a>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">Reschedule Appointment</h1>
+                <p class="text-muted mb-0">
+                    Current slot: <strong>{{ appointment.start_at|date:"D, d M Y · H:i" }}</strong> with Dr. {{ appointment.doctor.user.full_name }}
+                </p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="get" class="mb-4" aria-label="Choose new date">
+                    <label class="form-label fw-semibold" for="id_reschedule_date">Select New Date</label>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input
+                            type="date"
+                            id="id_reschedule_date"
+                            name="date"
+                            value="{{ selected_date|date:'Y-m-d' }}"
+                            min="{{ min_date|date:'Y-m-d' }}"
+                            max="{{ max_date|date:'Y-m-d' }}"
+                            class="form-control w-auto"
+                            hx-get="{% url 'portal:reschedule_slots' appointment.id %}"
+                            hx-target="#slot-picker"
+                            hx-trigger="change"
+                        >
+                        <button type="submit" class="btn btn-outline-secondary">Load slots</button>
+                    </div>
+                </form>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ form.non_field_errors|join:" " }} {{ form.slot_start.errors|join:" " }}
+                        </div>
+                    {% endif %}
+
+                    <div id="slot-picker" class="mb-4">
+                        {% include "portal/includes/_slot_picker.html" %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-hms btn-lg w-100">Confirm New Slot</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

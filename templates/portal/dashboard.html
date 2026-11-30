@@ -8,7 +8,11 @@
         <h1 class="h3 mb-1">Welcome, {{ profile.name }}</h1>
         <p class="text-muted mb-0">Medical Record Number: <strong>{{ profile.mrn }}</strong></p>
     </div>
-    <a class="btn btn-outline-secondary" href="{% url 'portal:profile' %}">Manage profile</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary-hms" href="{% url 'portal:doctor_list' %}">Book Appointment</a>
+        <a class="btn btn-outline-secondary" href="{% url 'portal:appointment_list' %}">All Appointments</a>
+        <a class="btn btn-outline-secondary" href="{% url 'portal:profile' %}">Manage Profile</a>
+    </div>
 </div>
 
 {% if not user.is_email_verified %}
@@ -21,11 +25,52 @@
         <button type="submit" class="btn btn-sm btn-warning fw-semibold">Resend verification email</button>
     </form>
 </div>
-{% else %}
-<div class="alert alert-success" role="status">
-    <strong>Verified account:</strong> Your email address is verified.
-</div>
 {% endif %}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Upcoming Appointments</h2>
+        {% if upcoming_appointments %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Doctor</th>
+                            <th>Date &amp; Time (Hospital Time)</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in upcoming_appointments %}
+                        <tr>
+                            <td class="fw-semibold">{{ appt.ref_code }}</td>
+                            <td>
+                                <div>Dr. {{ appt.doctor.user.full_name }}</div>
+                                <div class="small text-muted">{{ appt.doctor.department.name }}</div>
+                            </td>
+                            <td>{{ appt.start_at|date:"D, d M Y · H:i" }}</td>
+                            <td>
+                                <span class="badge text-bg-light border text-dark">{{ appt.get_status_display }}</span>
+                                {% if appt.needs_reschedule %}
+                                    <span class="badge text-bg-warning text-dark">Needs reschedule</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'portal:appointment_detail' appt.id %}">Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-3">You have no upcoming appointments.</p>
+            <a class="btn btn-primary-hms" href="{% url 'portal:doctor_list' %}">Find a Doctor to Book</a>
+        {% endif %}
+    </div>
+</div>
 
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">

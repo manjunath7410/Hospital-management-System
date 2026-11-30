@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment {{ appointment.ref_code }} — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a class="text-decoration-none" href="{% url 'portal:appointment_list' %}">&larr; Back to My Appointments</a>
+</div>
+
+{% if appointment.needs_reschedule %}
+<div class="alert alert-warning" role="alert">
+    <strong>Schedule update notice:</strong> Your doctor's availability changed for this slot. Please reschedule to a new available time or contact reception.
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h1 class="h3 mb-0">Appointment {{ appointment.ref_code }}</h1>
+                    <span class="badge text-bg-secondary fs-6">{{ appointment.get_status_display }}</span>
+                </div>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Doctor</dt>
+                    <dd class="col-sm-8 fw-semibold">Dr. {{ appointment.doctor.user.full_name }}</dd>
+                    <dt class="col-sm-4 text-muted">Department</dt>
+                    <dd class="col-sm-8">{{ appointment.doctor.department.name }}</dd>
+                    <dt class="col-sm-4 text-muted">Date &amp; Time</dt>
+                    <dd class="col-sm-8 fw-semibold">
+                        {{ appointment.start_at|date:"D, d M Y · H:i" }} – {{ appointment.end_at|time:"H:i" }} (Hospital Time)
+                    </dd>
+                    <dt class="col-sm-4 text-muted">Consultation Fee</dt>
+                    <dd class="col-sm-8">&#8377;{{ appointment.fee_snapshot }}</dd>
+                    <dt class="col-sm-4 text-muted">Visit Reason</dt>
+                    <dd class="col-sm-8">{{ appointment.reason|default:"Not specified" }}</dd>
+                    {% if appointment.cancellation_reason %}
+                        <dt class="col-sm-4 text-muted">Cancellation Reason</dt>
+                        <dd class="col-sm-8">{{ appointment.cancellation_reason }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+
+        {% if has_finalised_note %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h5 mb-1">Clinical Visit Note &amp; Prescription</h2>
+                    <p class="small text-muted mb-0">Finalised on {{ appointment.visit_note.finalised_at|date:"d M Y H:i" }}</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-primary-hms" href="{% url 'portal:visit_note' appointment.id %}">View Visit Note</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'portal:prescription_print' appointment.id %}">Printable Prescription</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        {% if can_modify or can_cancel %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Actions</h2>
+                {% if can_modify %}
+                    <a class="btn btn-primary-hms w-100 mb-3" href="{% url 'portal:reschedule' appointment.id %}">
+                        Reschedule Appointment
+                    </a>
+                {% endif %}
+                {% if can_cancel %}
+                    <hr>
+                    <form method="post" action="{% url 'portal:cancel' appointment.id %}"
+                          data-confirm-message="Are you sure you want to cancel this appointment?">
+                        {% csrf_token %}
+                        {% for field in cancel_form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-outline-danger w-100">Cancel Appointment</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

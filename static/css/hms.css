@@ -75,3 +75,24 @@ textarea:focus-visible,
         padding-right: 0.75rem;
     }
 }
+
+/* Large touch-friendly slot radio tiles */
+.slot-option-label {
+    min-height: 48px;
+    min-width: 96px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+@media print {
+    header,
+    footer,
+    .d-print-none {
+        display: none !important;
+    }
+    body {
+        background-color: #ffffff !important;
+    }
+}

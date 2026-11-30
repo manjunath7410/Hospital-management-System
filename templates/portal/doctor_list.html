@@ -49,9 +49,14 @@
                     {% endif %}
                 </div>
                 <p class="small text-muted flex-grow-1">{{ doctor.bio|truncatewords:25 }}</p>
-                <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="d-flex justify-content-between align-items-center mt-2 gap-2">
                     <span class="fw-semibold">Fee: &#8377;{{ doctor.consultation_fee }}</span>
-                    <a class="btn btn-sm btn-primary-hms" href="{% url 'portal:doctor_detail' doctor.id %}">View profile &amp; schedule</a>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'portal:doctor_detail' doctor.id %}">Schedule</a>
+                        {% if doctor.accepts_online_booking %}
+                            <a class="btn btn-sm btn-primary-hms" href="{% url 'portal:book_select' doctor.id %}">Book</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment — Dr. {{ doctor.user.full_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a class="text-decoration-none" href="{% url 'portal:doctor_detail' doctor.id %}">&larr; Back to Dr. {{ doctor.user.full_name }}</a>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">Book Appointment</h1>
+                <p class="text-muted mb-0">
+                    Dr. {{ doctor.user.full_name }} · {{ doctor.department.name }} · Fee: &#8377;{{ doctor.consultation_fee }}
+                </p>
+            </div>
+        </div>
+
+        {% if not user.is_email_verified %}
+            <div class="alert alert-warning" role="alert">
+                <strong>Email verification required:</strong> You must verify your email address before confirming an online appointment.
+            </div>
+        {% endif %}
+
+        {% if not doctor.accepts_online_booking %}
+            <div class="alert alert-info" role="alert">
+                This doctor does not currently accept online bookings. Please contact hospital reception to schedule.
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="get" class="mb-4" aria-label="Choose appointment date">
+                        <label class="form-label fw-semibold" for="id_date_picker">1. Select Date</label>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <input
+                                type="date"
+                                id="id_date_picker"
+                                name="date"
+                                value="{{ selected_date|date:'Y-m-d' }}"
+                                min="{{ min_date|date:'Y-m-d' }}"
+                                max="{{ max_date|date:'Y-m-d' }}"
+                                class="form-control w-auto"
+                                hx-get="{% url 'portal:book_slots' doctor.id %}"
+                                hx-target="#slot-picker"
+                                hx-trigger="change"
+                            >
+                            <button type="submit" class="btn btn-outline-secondary">Load slots</button>
+                        </div>
+                    </form>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                        {% if form.errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {{ form.slot_start.errors|join:" " }} {{ form.non_field_errors|join:" " }}
+                            </div>
+                        {% endif %}
+
+                        <div id="slot-picker" class="mb-4">
+                            {% include "portal/includes/_slot_picker.html" %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="{{ form.reason.id_for_label }}">
+                                2. Visit Reason (Optional)
+                            </label>
+                            {{ form.reason }}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-hms btn-lg w-100">
+                            Review Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

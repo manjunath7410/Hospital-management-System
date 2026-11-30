@@ -14,7 +14,10 @@
             <div class="text-md-end">
                 <p class="h5 mb-1">Fee: &#8377;{{ doctor.consultation_fee }}</p>
                 {% if doctor.accepts_online_booking %}
-                    <span class="badge text-bg-success">Accepts online booking</span>
+                    <span class="badge text-bg-success d-inline-block mb-2">Accepts online booking</span>
+                    <div>
+                        <a class="btn btn-primary-hms" href="{% url 'portal:book_select' doctor.id %}">Book Appointment</a>
+                    </div>
                 {% else %}
                     <span class="badge text-bg-secondary">Walk-in / phone booking only</span>
                 {% endif %}

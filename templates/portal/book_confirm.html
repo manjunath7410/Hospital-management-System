@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Appointment — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Review &amp; Confirm Appointment</h1>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Doctor</dt>
+                    <dd class="col-sm-8 fw-semibold">Dr. {{ doctor.user.full_name }}</dd>
+                    <dt class="col-sm-4 text-muted">Department</dt>
+                    <dd class="col-sm-8">{{ doctor.department.name }}</dd>
+                    <dt class="col-sm-4 text-muted">Date &amp; Time</dt>
+                    <dd class="col-sm-8 fw-semibold">
+                        {{ slot_start|date:"D, d M Y · H:i" }} – {{ slot_end|time:"H:i" }} (Hospital Time)
+                    </dd>
+                    <dt class="col-sm-4 text-muted">Consultation Fee</dt>
+                    <dd class="col-sm-8">&#8377;{{ doctor.consultation_fee }}</dd>
+                    <dt class="col-sm-4 text-muted">Visit Reason</dt>
+                    <dd class="col-sm-8">{{ reason|default:"Not specified" }}</dd>
+                </dl>
+
+                <form method="post" action="{% url 'portal:book_confirm' doctor.id %}">
+                    {% csrf_token %}
+                    {{ confirm_form.slot_start }}
+                    {{ confirm_form.reason }}
+                    {{ confirm_form.idempotency_key }}
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button type="submit" class="btn btn-primary-hms flex-grow-1">Confirm Appointment</button>
+                        <a class="btn btn-outline-secondary" href="{% url 'portal:book_select' doctor.id %}?date={{ slot_start|date:'Y-m-d' }}">
+                            Change Slot
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

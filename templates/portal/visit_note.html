@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Visit Note — {{ appointment.ref_code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a class="text-decoration-none" href="{% url 'portal:appointment_detail' appointment.id %}">&larr; Back to Appointment {{ appointment.ref_code }}</a>
+    <a class="btn btn-outline-secondary" href="{% url 'portal:prescription_print' appointment.id %}">Printable Prescription</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-1">Consultation Visit Note</h1>
+        <p class="text-muted mb-3">
+            Dr. {{ appointment.doctor.user.full_name }} ({{ appointment.doctor.department.name }}) ·
+            {{ appointment.start_at|date:"D, d M Y · H:i" }}
+        </p>
+
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Symptoms</dt>
+            <dd class="col-sm-9">{{ note.symptoms|default:"Not recorded"|linebreaksbr }}</dd>
+            <dt class="col-sm-3 text-muted">Diagnosis</dt>
+            <dd class="col-sm-9 fw-semibold">{{ note.diagnosis|default:"Not recorded"|linebreaksbr }}</dd>
+            <dt class="col-sm-3 text-muted">Clinical Notes</dt>
+            <dd class="col-sm-9">{{ note.clinical_notes|default:"Not recorded"|linebreaksbr }}</dd>
+            <dt class="col-sm-3 text-muted">Advice</dt>
+            <dd class="col-sm-9">{{ note.advice|default:"Not recorded"|linebreaksbr }}</dd>
+            <dt class="col-sm-3 text-muted">Follow-up Date</dt>
+            <dd class="col-sm-9">{{ note.follow_up_date|date:"d M Y"|default:"None specified" }}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Prescription</h2>
+        {% if note.prescription_items.all %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Dose</th>
+                            <th>Frequency</th>
+                            <th>Duration</th>
+                            <th>Instructions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in note.prescription_items.all %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.medicine }}</td>
+                            <td>{{ item.dose }}</td>
+                            <td>{{ item.frequency }}</td>
+                            <td>{{ item.duration }}</td>
+                            <td>{{ item.instructions|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No prescription items recorded.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if note.amendments.all %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Amendments</h2>
+        {% for amend in note.amendments.all %}
+            <div class="border-bottom pb-3 mb-3">
+                <div class="small text-muted">{{ amend.created_at|date:"d M Y H:i" }} · Dr. {{ amend.author.full_name }} · Reason: {{ amend.reason }}</div>
+                <p class="mb-0 mt-1">{{ amend.text|linebreaksbr }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
