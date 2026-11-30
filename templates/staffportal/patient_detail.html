@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Record — Staff Portal{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">{{ patient.name }}</h1>
+            <span class="badge text-bg-secondary">{{ patient.mrn }}</span>
+        </div>
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Phone</dt>
+            <dd class="col-sm-9">{{ patient.phone }}</dd>
+            <dt class="col-sm-3 text-muted">Email</dt>
+            <dd class="col-sm-9">{{ patient.email|default:"Not provided" }}</dd>
+            <dt class="col-sm-3 text-muted">Date of Birth</dt>
+            <dd class="col-sm-9">{{ patient.date_of_birth|default:"Not recorded" }}</dd>
+            <dt class="col-sm-3 text-muted">Sex</dt>
+            <dd class="col-sm-9">{{ patient.get_sex_display|default:"Not recorded" }}</dd>
+            <dt class="col-sm-3 text-muted">Blood Group</dt>
+            <dd class="col-sm-9">{{ patient.blood_group|default:"Unknown" }}</dd>
+            <dt class="col-sm-3 text-muted">Allergies</dt>
+            <dd class="col-sm-9">{{ patient.allergies|default:"None recorded" }}</dd>
+            <dt class="col-sm-3 text-muted">Emergency Contact</dt>
+            <dd class="col-sm-9">{{ patient.emergency_contact|default:"Not recorded" }}</dd>
+            <dt class="col-sm-3 text-muted">Address</dt>
+            <dd class="col-sm-9">{{ patient.address|default:"Not recorded" }}</dd>
+        </dl>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Backup Codes — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 text-success mb-3">Two-Factor Authentication Enabled</h1>
+                <p class="text-muted">
+                    Store these single-use backup codes in a safe place. Each code can be used once if you lose access to your authenticator app.
+                    They will not be shown again.
+                </p>
+                <ul class="list-group mb-4">
+                    {% for code in backup_codes %}
+                        <li class="list-group-item font-monospace">{{ code }}</li>
+                    {% endfor %}
+                </ul>
+                <a class="btn btn-primary-hms w-100" href="{% url 'staffportal:home' %}">Continue to Staff Portal</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

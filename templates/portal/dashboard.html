@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Welcome, {{ profile.name }}</h1>
+        <p class="text-muted mb-0">Medical Record Number: <strong>{{ profile.mrn }}</strong></p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'portal:profile' %}">Manage profile</a>
+</div>
+
+{% if not user.is_email_verified %}
+<div class="alert alert-warning d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" role="alert">
+    <div>
+        <strong>Email verification required:</strong> Please verify your email address ({{ user.email }}) before booking online appointments.
+    </div>
+    <form method="post" action="{% url 'accounts:resend_verification' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-warning fw-semibold">Resend verification email</button>
+    </form>
+</div>
+{% else %}
+<div class="alert alert-success" role="status">
+    <strong>Verified account:</strong> Your email address is verified.
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-2">Your Patient Record Summary</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Full Name</dt>
+            <dd class="col-sm-9">{{ profile.name }}</dd>
+            <dt class="col-sm-3 text-muted">Phone</dt>
+            <dd class="col-sm-9">{{ profile.phone }}</dd>
+            <dt class="col-sm-3 text-muted">Email</dt>
+            <dd class="col-sm-9">{{ profile.email|default:"Not provided" }}</dd>
+        </dl>
+    </div>
+</div>
+{% endblock %}

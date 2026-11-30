@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Portal — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-2">Staff Administration Portal</h1>
+        <p class="text-muted mb-3">
+            Signed in as <strong>{{ user.full_name }}</strong> ({{ user.email }}).
+        </p>
+        <p class="mb-3">
+            Assigned roles:
+            {% for role in roles %}
+                <span class="badge text-bg-secondary me-1">{{ role }}</span>
+            {% empty %}
+                <span class="text-muted">None</span>
+            {% endfor %}
+        </p>
+        <a class="btn btn-outline-secondary" href="{% url 'staffportal:account' %}">Account &amp; Security</a>
+    </div>
+</div>
+{% endblock %}

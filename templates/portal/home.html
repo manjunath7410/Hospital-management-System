@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Hospital Management System{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5" aria-labelledby="home-heading">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <h1 id="home-heading" class="display-6 fw-semibold mb-3">
+                Patient Care &amp; Appointment Portal
+            </h1>
+            <p class="lead text-muted mb-4">
+                Register securely, manage your profile, and book appointments with hospital specialists.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a class="btn btn-primary-hms" href="{% url 'staffportal:home' %}">Open Staff Portal</a>
+                    {% else %}
+                        <a class="btn btn-primary-hms" href="{% url 'portal:dashboard' %}">Go to My Dashboard</a>
+                    {% endif %}
+                {% else %}
+                    <a class="btn btn-primary-hms" href="{% url 'accounts:register' %}">Create Patient Account</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

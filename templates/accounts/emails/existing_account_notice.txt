@@ -1,0 +1,5 @@
+Hello,
+
+Someone attempted to create a Hospital Management System account using this email address, which is already registered.
+
+If this was you, please sign in or use the password reset option on the login page. If not, you can safely ignore this message.

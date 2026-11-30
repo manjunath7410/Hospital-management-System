@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Account — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-3">Staff Account</h1>
+        <dl class="row">
+            <dt class="col-sm-3 text-muted">Full Name</dt>
+            <dd class="col-sm-9">{{ user.full_name }}</dd>
+            <dt class="col-sm-3 text-muted">Email</dt>
+            <dd class="col-sm-9">{{ user.email }}</dd>
+            <dt class="col-sm-3 text-muted">Two-Factor Status</dt>
+            <dd class="col-sm-9"><span class="badge text-bg-success">Enabled &amp; Verified</span></dd>
+            <dt class="col-sm-3 text-muted">Roles</dt>
+            <dd class="col-sm-9">{{ roles|join:", " }}</dd>
+        </dl>
+        <a class="btn btn-primary-hms" href="{% url 'staffportal:change_password' %}">Change password</a>
+    </div>
+</div>
+{% endblock %}
