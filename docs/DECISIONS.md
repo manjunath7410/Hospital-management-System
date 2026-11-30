@@ -15,3 +15,7 @@ This file records minor design and engineering choices made while implementing `
 | D-09 | 0 | `AppointmentEvent` and `AuditLog` are append-only models without `updated_at`. | Enforces immutability at the schema and service layers. |
 | D-10 | 0 | `NotificationOutbox.dedupe_key` uses `sha256(appointment_id + type + scheduled_date)`. | Prevents duplicate notifications across retries and reschedules. |
 | D-11 | 1 | `/health/` checks application liveness without querying the DB, while DB connectivity is verified in tests and readiness checks. | Keeps container liveness probes lightweight and prevents cascading restarts during transient DB hiccups. |
+| D-12 | 2 | Duplicate-email self-registration returns the same `/register/pending/` page and emails a polite sign-in reminder to the existing owner. | Prevents email enumeration on registration while giving legitimate returning users a clear path. |
+| D-13 | 2 | Generate `PatientProfile.mrn` using a single-row `PatientMRNCounter` locked with `select_for_update()`. | Pure Django ORM, safe under concurrent PostgreSQL transactions without raw SQL. |
+| D-14 | 2 | `get_client_ip` reads `REMOTE_ADDR` directly by default. | Prevents untrusted `X-Forwarded-For` header spoofing until reverse-proxy trust configuration is added in Phase 8. |
+| D-15 | 2 | Configure `django-axes` with `AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]` and lowercase username normalization. | Prevents one user mistyping a password on shared hospital Wi-Fi from locking out all staff. |
