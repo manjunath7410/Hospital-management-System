@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Schedule — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Schedule: Dr. {{ doctor.user.full_name }}</h1>
+        <p class="text-muted mb-0">{{ doctor.department.name }} · {{ doctor.slot_length_minutes }} min slots</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_doctors' %}">Back to doctors</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Add Weekly Session</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if weekly_form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ weekly_form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in weekly_form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" name="add_weekly" value="1" class="btn btn-primary-hms w-100">Add session</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Add Approved Leave / Extra Session</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if exception_form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ exception_form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in exception_form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" name="add_exception" value="1" class="btn btn-outline-primary w-100">Save exception</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Weekly Sessions</h2>
+                <ul class="list-group list-group-flush">
+                    {% for s in schedules %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span><strong>{{ s.get_weekday_display }}</strong>: {{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</span>
+                        <form method="post" action="{% url 'staffportal:admin_schedule_remove' doctor.id s.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted">No weekly sessions configured.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Schedule Exceptions</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Window</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exc in exceptions %}
+                            <tr>
+                                <td>{{ exc.get_type_display }}</td>
+                                <td class="small">{{ exc.start_dt|date:"d M Y H:i" }} – {{ exc.end_dt|date:"d M Y H:i" }}</td>
+                                <td><span class="badge text-bg-secondary">{{ exc.get_approval_status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-muted">No exceptions recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

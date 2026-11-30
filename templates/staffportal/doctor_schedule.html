@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Schedule — Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">My Schedule</h1>
+        <p class="text-muted mb-0">Dr. {{ doctor.user.full_name }} · {{ doctor.department.name }}</p>
+    </div>
+    <a class="btn btn-primary-hms" href="{% url 'staffportal:doctor_leave' %}">Request Leave</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Weekly Consultation Sessions</h2>
+                <ul class="list-group list-group-flush">
+                    {% for s in schedules %}
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>{{ s.get_weekday_display }}</span>
+                            <span class="fw-semibold">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item px-0 text-muted">No weekly sessions configured.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Leave &amp; Extra Session Requests</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exc in exceptions %}
+                            <tr>
+                                <td>{{ exc.get_type_display }}</td>
+                                <td>{{ exc.start_dt|date:"d M Y H:i" }}</td>
+                                <td>{{ exc.end_dt|date:"d M Y H:i" }}</td>
+                                <td><span class="badge text-bg-secondary">{{ exc.get_approval_status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted">No requests submitted yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

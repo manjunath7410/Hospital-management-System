@@ -3,7 +3,7 @@
 {% block title %}Staff Portal — Hospital Management System{% endblock %}
 
 {% block content %}
-<div class="card border-0 shadow-sm">
+<div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
         <h1 class="h3 mb-2">Staff Administration Portal</h1>
         <p class="text-muted mb-3">
@@ -20,4 +20,30 @@
         <a class="btn btn-outline-secondary" href="{% url 'staffportal:account' %}">Account &amp; Security</a>
     </div>
 </div>
+
+{% if is_doctor %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Doctor Operations</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:doctor_schedule' %}">My Schedule</a>
+            <a class="btn btn-outline-secondary" href="{% url 'staffportal:doctor_leave' %}">Request Leave</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if is_admin %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Hospital Administration</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_departments' %}">Departments</a>
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_doctors' %}">Doctors &amp; Schedules</a>
+            <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_leave_list' %}">Leave Approvals</a>
+            <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_holidays' %}">Holidays</a>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

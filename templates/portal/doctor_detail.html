@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Dr. {{ doctor.user.full_name }} — Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+            <div>
+                <h1 class="h3 mb-1">Dr. {{ doctor.user.full_name }}</h1>
+                <p class="text-muted mb-2">{{ doctor.department.name }} · {{ doctor.qualifications }}</p>
+                <p class="small text-muted mb-0">Registration No: {{ doctor.registration_number }} · Slot duration: {{ doctor.slot_length_minutes }} min</p>
+            </div>
+            <div class="text-md-end">
+                <p class="h5 mb-1">Fee: &#8377;{{ doctor.consultation_fee }}</p>
+                {% if doctor.accepts_online_booking %}
+                    <span class="badge text-bg-success">Accepts online booking</span>
+                {% else %}
+                    <span class="badge text-bg-secondary">Walk-in / phone booking only</span>
+                {% endif %}
+            </div>
+        </div>
+        {% if doctor.bio %}
+            <hr>
+            <p class="mb-0">{{ doctor.bio }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Weekly Schedule</h2>
+                {% if weekly_schedules %}
+                    <ul class="list-group list-group-flush">
+                        {% for s in weekly_schedules %}
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>{{ s.get_weekday_display }}</span>
+                            <span class="fw-semibold">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No regular weekly sessions configured.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Upcoming Online Slot Preview (Hospital Time)</h2>
+                {% for day in upcoming_days %}
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">{{ day.date|date:"D, d M Y" }}</h3>
+                        {% if day.slots %}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for slot in day.slots %}
+                                    <span class="badge text-bg-light border p-2">{{ slot.local_start|time:"H:i" }}</span>
+                                {% endfor %}
+                                {% if day.total > 6 %}
+                                    <span class="small text-muted align-self-center">+{{ day.total|add:"-6" }} more</span>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <p class="small text-muted mb-0">No online slots available.</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

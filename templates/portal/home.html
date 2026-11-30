@@ -10,21 +10,43 @@
                 Patient Care &amp; Appointment Portal
             </h1>
             <p class="lead text-muted mb-4">
-                Register securely, manage your profile, and book appointments with hospital specialists.
+                Find a specialist by department, view consultation schedules, and manage your hospital visits securely.
             </p>
             <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary-hms" href="{% url 'portal:doctor_list' %}">Find a Doctor</a>
+                <a class="btn btn-outline-secondary" href="{% url 'portal:department_list' %}">Browse Departments</a>
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
-                        <a class="btn btn-primary-hms" href="{% url 'staffportal:home' %}">Open Staff Portal</a>
+                        <a class="btn btn-outline-primary" href="{% url 'staffportal:home' %}">Staff Portal</a>
                     {% else %}
-                        <a class="btn btn-primary-hms" href="{% url 'portal:dashboard' %}">Go to My Dashboard</a>
+                        <a class="btn btn-outline-primary" href="{% url 'portal:dashboard' %}">My Dashboard</a>
                     {% endif %}
                 {% else %}
-                    <a class="btn btn-primary-hms" href="{% url 'accounts:register' %}">Create Patient Account</a>
-                    <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Sign In</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'accounts:register' %}">Register</a>
                 {% endif %}
             </div>
         </div>
     </div>
 </section>
+
+{% if departments %}
+<section class="py-3" aria-labelledby="dept-preview-heading">
+    <h2 id="dept-preview-heading" class="h4 mb-3">Departments</h2>
+    <div class="row g-3">
+        {% for dept in departments %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h3 class="h5 card-title">{{ dept.name }}</h3>
+                    <p class="card-text text-muted small">{{ dept.description|default:"Clinical specialist department." }}</p>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'portal:doctor_list' %}?department={{ dept.id }}">
+                        View doctors ({{ dept.active_doctor_count }})
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

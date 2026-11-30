@@ -7,6 +7,14 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'portal:department_list' %}">Departments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'portal:doctor_list' %}">Doctors</a>
+                    </li>
+                </ul>
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
                     {% if user.is_authenticated %}
                         {% if user.is_staff %}

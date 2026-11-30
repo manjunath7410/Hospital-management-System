@@ -1,19 +1,84 @@
 """Patient portal views (thin: authenticate, authorise, validate, call service, render)."""
 
+from datetime import timedelta
+
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
 from apps.accounts.decorators import patient_required
 from apps.accounts.services import change_user_password
 from apps.core.utils import get_client_ip
+from apps.directory.selectors import (
+    get_public_doctor_by_uuid,
+    list_active_departments,
+    list_public_doctors,
+)
 from apps.patients.selectors import get_patient_profile_for_user
 from apps.patients.services import update_own_patient_contact
+from apps.scheduling.selectors import list_weekly_schedules_for_doctor
+from apps.scheduling.slots import generate_slots_for_date, get_hospital_timezone
 
 from .forms import PatientContactForm, StyledPasswordChangeForm
 
 
 def home_view(request):
-    return render(request, "portal/home.html")
+    departments = list_active_departments()[:6]
+    return render(request, "portal/home.html", {"departments": departments})
+
+
+def department_list_view(request):
+    paginator = Paginator(list_active_departments(), 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request, "portal/department_list.html", {"page_obj": page_obj})
+
+
+def doctor_list_view(request):
+    query = request.GET.get("q", "").strip()
+    department_id = request.GET.get("department", "").strip() or None
+    online_only = request.GET.get("online_only") == "1"
+
+    doctors = list_public_doctors(
+        query=query,
+        department_id=department_id,
+        online_only=online_only,
+    )
+    paginator = Paginator(doctors, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(
+        request,
+        "portal/doctor_list.html",
+        {
+            "page_obj": page_obj,
+            "departments": list_active_departments(),
+            "query": query,
+            "selected_department": department_id or "",
+            "online_only": online_only,
+        },
+    )
+
+
+def doctor_detail_view(request, doctor_id):
+    doctor = get_public_doctor_by_uuid(doctor_id=doctor_id)
+    weekly_schedules = list_weekly_schedules_for_doctor(doctor=doctor)
+    tz = get_hospital_timezone()
+    today_local = timezone.now().astimezone(tz).date()
+    upcoming_days = []
+    for offset in range(3):
+        d = today_local + timedelta(days=offset)
+        slots = generate_slots_for_date(doctor=doctor, target_date=d, mode="online")
+        upcoming_days.append({"date": d, "slots": slots[:6], "total": len(slots)})
+    return render(
+        request,
+        "portal/doctor_detail.html",
+        {
+            "doctor": doctor,
+            "weekly_schedules": weekly_schedules,
+            "upcoming_days": upcoming_days,
+        },
+    )
 
 
 @patient_required
