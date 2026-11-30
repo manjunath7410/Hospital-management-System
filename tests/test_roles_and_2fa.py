@@ -190,30 +190,30 @@ def test_staff_2fa_enrollment_backup_codes_and_enforcement():
         assert StaticToken.objects.filter(device__user=staff).count() == 8
         assert AuditLog.objects.filter(action=AuditAction.TWO_FACTOR_ENABLED, actor=staff).exists()
 
-    # Staff portal now accessible
-    assert client.get(reverse("staffportal:home")).status_code == 200
+        # Staff portal now accessible
+        assert client.get(reverse("staffportal:home")).status_code == 200
 
-    # New session requires 2FA verification; invalid code fails, backup code works once
-    client2 = Client()
-    login2 = client2.post(
-        reverse("accounts:login"),
-        data={"email": staff.email, "password": "StrongPassword!123"},
-    )
-    assert login2.status_code == 302
-    assert login2.url == reverse("accounts:2fa_verify")
-    assert client2.get(reverse("staffportal:home")).status_code == 302
+        # New session requires 2FA verification; invalid code fails, backup code works once
+        client2 = Client()
+        login2 = client2.post(
+            reverse("accounts:login"),
+            data={"email": staff.email, "password": "StrongPassword!123"},
+        )
+        assert login2.status_code == 302
+        assert login2.url == reverse("accounts:2fa_verify")
+        assert client2.get(reverse("staffportal:home")).status_code == 302
 
-    bad_verify = client2.post(reverse("accounts:2fa_verify"), data={"code": "999999"})
-    assert bad_verify.status_code == 200
-    assert b"Invalid verification or backup code" in bad_verify.content
+        bad_verify = client2.post(reverse("accounts:2fa_verify"), data={"code": "999999"})
+        assert bad_verify.status_code == 200
+        assert b"Invalid verification or backup code" in bad_verify.content
 
-    backup_token = StaticToken.objects.filter(device__user=staff).first().token
-    verify_resp = client2.post(reverse("accounts:2fa_verify"), data={"code": backup_token})
-    assert verify_resp.status_code == 302
-    assert verify_resp.url == reverse("staffportal:home")
-    assert client2.get(reverse("staffportal:home")).status_code == 200
-    assert AuditLog.objects.filter(action=AuditAction.TWO_FACTOR_VERIFIED, actor=staff).exists()
-    assert StaticDevice.objects.filter(user=staff).exists()
+        backup_token = StaticToken.objects.filter(device__user=staff).first().token
+        verify_resp = client2.post(reverse("accounts:2fa_verify"), data={"code": backup_token})
+        assert verify_resp.status_code == 302
+        assert verify_resp.url == reverse("staffportal:home")
+        assert client2.get(reverse("staffportal:home")).status_code == 200
+        assert AuditLog.objects.filter(action=AuditAction.TWO_FACTOR_VERIFIED, actor=staff).exists()
+        assert StaticDevice.objects.filter(user=staff).exists()
 
 
 @pytest.mark.django_db
