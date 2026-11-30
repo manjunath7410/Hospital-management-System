@@ -36,15 +36,6 @@ document.addEventListener("click", function (event) {
         portalBtn.classList.add("is-active");
         portalBtn.setAttribute("aria-pressed", "true");
 
-        var titleEl = document.getElementById("js-portal-banner-title");
-        var textEl = document.getElementById("js-portal-banner-text");
-        if (titleEl && portalBtn.dataset.portalTitle) {
-            titleEl.textContent = portalBtn.dataset.portalTitle;
-        }
-        if (textEl && portalBtn.dataset.portalDescription) {
-            textEl.textContent = portalBtn.dataset.portalDescription;
-        }
-
         var selected = portalBtn.dataset.portal || "all";
         var patientRegisterWrap = document.getElementById("js-patient-register-wrap");
         var adminAccountNote = document.getElementById("js-admin-account-note");

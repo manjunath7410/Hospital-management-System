@@ -256,20 +256,20 @@ def test_common_login_portal_selection_and_unified_home():
     assert "Administration Portal" in home_html
     assert "Shree Medicare" not in home_html
 
-    for portal, expected_banner, register_hidden in (
-        ("", "Unified Portal Authentication", False),
-        ("invalid<xss>", "Unified Portal Authentication", False),
-        ("patient", "Patient Portal Sign In", False),
-        ("admin", "Administration Portal Sign In (2FA Protected)", True),
-        ("staff", "Administration Portal Sign In (2FA Protected)", True),
+    for portal, register_hidden in (
+        ("", False),
+        ("invalid<xss>", False),
+        ("patient", False),
+        ("admin", True),
+        ("staff", True),
     ):
         url = reverse("accounts:login") + (f"?portal={portal}" if portal else "")
         resp = client.get(url)
         assert resp.status_code == 200
         html = resp.content.decode()
-        assert expected_banner in html
         assert "js-portal-option" in html
         assert "js-toggle-password" in html
+        assert "2FA Protected" not in html
         if register_hidden:
             assert 'id="js-patient-register-wrap" class="d-none"' in html
         else:

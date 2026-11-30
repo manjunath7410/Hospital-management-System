@@ -34,8 +34,6 @@
                     class="hms-portal-card hms-portal-card--patient text-center w-100 js-portal-option {% if selected_portal == 'patient' %}is-active{% endif %}"
                     aria-pressed="{% if selected_portal == 'patient' %}true{% else %}false{% endif %}"
                     data-portal="patient"
-                    data-portal-title="Patient Portal Sign In"
-                    data-portal-description="Enter your registered email and password to view appointments, reschedule visits, and read finalised clinical notes."
                 >
                     <span class="hms-portal-icon mx-auto mb-2" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -58,8 +56,6 @@
                     class="hms-portal-card hms-portal-card--staff text-center w-100 js-portal-option {% if selected_portal == 'admin' %}is-active{% endif %}"
                     aria-pressed="{% if selected_portal == 'admin' %}true{% else %}false{% endif %}"
                     data-portal="admin"
-                    data-portal-title="Administration Portal Sign In (2FA Protected)"
-                    data-portal-description="Receptionists, Doctors, and Hospital Administrators sign in here and verify via mandatory TOTP 2FA."
                 >
                     <span class="hms-portal-icon mx-auto mb-2" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -68,7 +64,7 @@
                     </span>
                     <span class="d-block h5 fw-bold text-white mb-1">Administration Portal</span>
                     <span class="d-block small hms-section-subtitle mb-1">
-                        Reception · Doctor · Hospital Admin (TOTP 2FA)
+                        Reception · Doctor · Hospital Admin
                     </span>
                 </button>
             </div>
@@ -77,27 +73,6 @@
         <div class="row justify-content-center">
             <div class="col-12 col-md-10 col-lg-6">
                 <div class="hms-auth-panel p-4 p-md-5">
-                    <div class="hms-auth-notice p-3 mb-4" role="status" aria-live="polite">
-                        <div id="js-portal-banner-title" class="fw-semibold small text-white mb-1">
-                            {% if selected_portal == "patient" %}
-                                Patient Portal Sign In
-                            {% elif selected_portal == "admin" %}
-                                Administration Portal Sign In (2FA Protected)
-                            {% else %}
-                                Unified Portal Authentication
-                            {% endif %}
-                        </div>
-                        <div id="js-portal-banner-text" class="small hms-section-subtitle mb-0">
-                            {% if selected_portal == "patient" %}
-                                Enter your registered email and password to view appointments, reschedule visits, and read finalised clinical notes.
-                            {% elif selected_portal == "admin" %}
-                                Receptionists, Doctors, and Hospital Administrators sign in here and verify via mandatory TOTP 2FA.
-                            {% else %}
-                                Sign in once with your email and password — your account automatically opens your Patient or Administration workspace.
-                            {% endif %}
-                        </div>
-                    </div>
-
                     <form method="post" novalidate>
                         {% csrf_token %}
                         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
