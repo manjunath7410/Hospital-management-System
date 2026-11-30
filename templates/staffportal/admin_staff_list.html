@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Staff &amp; Role Management — Hospital Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <h1 class="h3 mb-0">Staff &amp; Role Management</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_dashboard' %}">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Create Staff Account</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "includes/form_errors.html" with form=form %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+                        {{ form.full_name }}
+                        {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+                        {{ form.password1 }}
+                        {% for error in form.password1.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+                        {{ form.password2 }}
+                        {% for error in form.password2.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <fieldset class="mb-3">
+                        <legend class="form-label h6">{{ form.roles.label }}</legend>
+                        {% for checkbox in form.roles %}
+                        <div class="form-check">
+                            {{ checkbox.tag }}
+                            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                        </div>
+                        {% endfor %}
+                        {% for error in form.roles.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </fieldset>
+                    <button type="submit" class="btn btn-primary-hms w-100">Create Staff Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Existing Staff Accounts</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name &amp; Email</th>
+                                <th>Roles</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for staff in page_obj %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ staff.full_name }}</div>
+                                    <div class="small text-muted">{{ staff.email }}</div>
+                                </td>
+                                <td>
+                                    {% for grp in staff.groups.all %}
+                                        <span class="badge text-bg-light border text-dark">{{ grp.name }}</span>
+                                    {% empty %}
+                                        <span class="text-muted small">No roles</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% if staff.is_active %}
+                                        <span class="badge text-bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'staffportal:admin_staff_edit' staff.id %}">
+                                        Manage Roles
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted">No staff accounts found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include "includes/pagination.html" with page_obj=page_obj %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

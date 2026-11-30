@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Cancel {{ appointment.ref_code }} — Staff Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-2">Cancel Appointment {{ appointment.ref_code }}</h1>
+                <p class="text-muted mb-4">
+                    {{ appointment.patient.name }} ({{ appointment.patient.mrn }}) ·
+                    Dr. {{ appointment.doctor.user.full_name }} ·
+                    {{ appointment.start_at|date:"D, d M Y · H:i" }}
+                </p>
+
+                <form method="post" novalidate data-confirm-message="Cancel appointment {{ appointment.ref_code }}?">
+                    {% csrf_token %}
+                    {% include "includes/form_errors.html" with form=form %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>
+                        {{ form.reason }}
+                        {% for error in form.reason.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="border rounded p-3 bg-light mb-4">
+                        <div class="form-check mb-2">
+                            {{ form.override_cutoff }}
+                            <label class="form-check-label fw-semibold" for="{{ form.override_cutoff.id_for_label }}">
+                                {{ form.override_cutoff.label }}
+                            </label>
+                        </div>
+                        <div>
+                            <label class="form-label small text-muted" for="{{ form.override_reason.id_for_label }}">{{ form.override_reason.label }}</label>
+                            {{ form.override_reason }}
+                            {% for error in form.override_reason.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+                        <a class="btn btn-outline-secondary" href="{% url 'staffportal:reception_queue' %}">Keep Appointment</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

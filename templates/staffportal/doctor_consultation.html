@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Consultation {{ appointment.ref_code }} — Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Consultation · {{ appointment.ref_code }}</h1>
+        <p class="text-muted mb-0">
+            {{ appointment.start_at|date:"D, d M Y · H:i" }} – {{ appointment.end_at|date:"H:i" }} (Hospital Time) ·
+            Status: <span class="badge text-bg-light border text-dark">{{ appointment.get_status_display }}</span>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if can_start %}
+            <form method="post" action="{% url 'staffportal:doctor_start_consultation' appointment.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary-hms">Start Consultation</button>
+            </form>
+        {% endif %}
+        {% if can_complete %}
+            <form method="post" action="{% url 'staffportal:doctor_complete_consultation' appointment.id %}"
+                  data-confirm-message="Complete consultation for {{ appointment.ref_code }}?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Complete Consultation</button>
+            </form>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{% url 'staffportal:doctor_today' %}">Back to Today's List</a>
+    </div>
+</div>
+
+{% if patient.allergies %}
+<div class="alert alert-danger border-danger shadow-sm mb-4" role="alert">
+    <div class="fw-bold text-uppercase small">Critical Allergy Alert</div>
+    <div class="fs-5">{{ patient.allergies }}</div>
+</div>
+{% else %}
+<div class="alert alert-light border mb-4" role="status">
+    <strong>Recorded Allergies:</strong> None recorded for this patient.
+</div>
+{% endif %}
+
+{% if appointment.status == "IN_CONSULTATION" and not can_complete %}
+<div class="alert alert-info mb-4" role="status">
+    Save and <strong>finalise</strong> the visit note below before completing this consultation.
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Patient Summary</h2>
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <div class="small text-muted">Name</div>
+                <div class="fw-semibold">{{ patient.name }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">MRN</div>
+                <div class="fw-semibold">{{ patient.mrn }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">DOB / Sex</div>
+                <div>{{ patient.date_of_birth|default:"—" }} · {{ patient.get_sex_display|default:"—" }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Blood Group</div>
+                <div>{{ patient.blood_group|default:"Unknown" }}</div>
+            </div>
+            <div class="col-12 col-md-3">
+                <div class="small text-muted">Reason for Visit</div>
+                <div>{{ appointment.reason|default:"Not specified" }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Visit Note</h2>
+                    {% if visit_note and visit_note.is_finalised %}
+                        <span class="badge text-bg-success">Finalised {{ visit_note.finalised_at|date:"d M Y H:i" }}</span>
+                    {% elif visit_note %}
+                        <span class="badge text-bg-warning text-dark">Draft</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">Not started</span>
+                    {% endif %}
+                </div>
+
+                {% if can_edit_note %}
+                    <form method="post" action="{% url 'staffportal:doctor_save_note' appointment.id %}">
+                        {% csrf_token %}
+                        {% for field in note_form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                        {% endfor %}
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary-hms">Save Draft</button>
+                        </div>
+                    </form>
+
+                    {% if visit_note %}
+                    <hr class="my-4">
+                    <form method="post" action="{% url 'staffportal:doctor_finalise_note' appointment.id %}"
+                          data-confirm-message="Finalise this visit note? Once finalised it cannot be edited (only amended).">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Finalise Visit Note</button>
+                    </form>
+                    {% endif %}
+                {% elif visit_note and visit_note.is_finalised %}
+                    <dl class="row mb-3">
+                        <dt class="col-sm-4 text-muted">Symptoms</dt>
+                        <dd class="col-sm-8">{{ visit_note.symptoms|default:"—" }}</dd>
+                        <dt class="col-sm-4 text-muted">Diagnosis</dt>
+                        <dd class="col-sm-8">{{ visit_note.diagnosis|default:"—" }}</dd>
+                        <dt class="col-sm-4 text-muted">Clinical Notes</dt>
+                        <dd class="col-sm-8">{{ visit_note.clinical_notes|default:"—" }}</dd>
+                        <dt class="col-sm-4 text-muted">Advice</dt>
+                        <dd class="col-sm-8">{{ visit_note.advice|default:"—" }}</dd>
+                        <dt class="col-sm-4 text-muted">Follow-up Date</dt>
+                        <dd class="col-sm-8">{{ visit_note.follow_up_date|default:"None" }}</dd>
+                    </dl>
+
+                    {% if visit_note.amendments.all %}
+                    <h3 class="h6 mt-4 mb-2">Amendments</h3>
+                    <ul class="list-group mb-3">
+                        {% for am in visit_note.amendments.all %}
+                        <li class="list-group-item">
+                            <div class="small text-muted">
+                                {{ am.created_at|date:"d M Y H:i" }} · Dr. {{ am.author.full_name }} · Reason: {{ am.reason }}
+                            </div>
+                            <div class="mt-1">{{ am.text }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+
+                    <hr class="my-3">
+                    <h3 class="h6 mb-2">Add Amendment</h3>
+                    <form method="post" action="{% url 'staffportal:doctor_amend_note' appointment.id %}">
+                        {% csrf_token %}
+                        {% for field in amendment_form %}
+                        <div class="mb-2">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-outline-primary btn-sm mt-2">Record Amendment</button>
+                    </form>
+                {% else %}
+                    <p class="text-muted mb-0">
+                        Visit note editing is available once the patient is checked in or in consultation.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Prescription Items</h2>
+                {% if visit_note and visit_note.prescription_items.all %}
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Dose / Freq</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in visit_note.prescription_items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.medicine }}</div>
+                                        {% if item.instructions %}
+                                            <div class="small text-muted">{{ item.instructions }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.dose }} · {{ item.frequency }}</td>
+                                    <td>{{ item.duration }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-3">No prescription items added yet.</p>
+                {% endif %}
+
+                {% if can_edit_note %}
+                    <hr class="my-3">
+                    <h3 class="h6 mb-2">Add Prescription Item</h3>
+                    <form method="post" action="{% url 'staffportal:doctor_add_prescription' appointment.id %}">
+                        {% csrf_token %}
+                        {% for field in prescription_form %}
+                        <div class="mb-2">
+                            <label class="form-label small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-outline-primary mt-2">Add Item</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Prior Finalised Visit Notes for {{ patient.name }}</h2>
+        {% for note in prior_notes %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-semibold">
+                    {{ note.appointment.start_at|date:"D, d M Y · H:i" }} — Dr. {{ note.appointment.doctor.user.full_name }}
+                </div>
+                <span class="badge text-bg-light border text-dark">{{ note.appointment.doctor.department.name }}</span>
+            </div>
+            <div class="small"><strong>Diagnosis:</strong> {{ note.diagnosis|default:"—" }}</div>
+            <div class="small"><strong>Symptoms:</strong> {{ note.symptoms|default:"—" }}</div>
+            {% if note.advice %}
+                <div class="small"><strong>Advice:</strong> {{ note.advice }}</div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No prior finalised visit notes are visible for this patient.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

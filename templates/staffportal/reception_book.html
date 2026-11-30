@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Book for {{ patient.name }} — Staff Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Book Appointment for {{ patient.name }}</h1>
+        <p class="text-muted mb-0">MRN: {{ patient.mrn }} · Phone: {{ patient.phone }}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'staffportal:patient_detail' patient.id %}">Back to Patient</a>
+</div>
+
+{% if not has_email %}
+<div class="alert alert-warning" role="alert">
+    <strong>No email address on file:</strong> automated booking confirmation and 24-hour reminder emails will not be sent.
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "includes/form_errors.html" with form=form %}
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-5">
+                    <label class="form-label" for="{{ form.doctor.id_for_label }}">{{ form.doctor.label }}</label>
+                    <select
+                        name="doctor"
+                        id="{{ form.doctor.id_for_label }}"
+                        class="form-select"
+                        hx-get="{% url 'staffportal:reception_book_slots' patient.id %}"
+                        hx-target="#staff-slot-container"
+                        hx-trigger="change"
+                        hx-include="[name='doctor'],[name='date']"
+                    >
+                        {% for doc in doctors %}
+                            <option value="{{ doc.id }}" {% if selected_doctor and doc.id == selected_doctor.id %}selected{% endif %}>
+                                Dr. {{ doc.user.full_name }} — {{ doc.department.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% for error in form.doctor.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+                    <input
+                        type="date"
+                        name="date"
+                        id="{{ form.date.id_for_label }}"
+                        class="form-control"
+                        value="{{ selected_date|date:'Y-m-d' }}"
+                        hx-get="{% url 'staffportal:reception_book_slots' patient.id %}"
+                        hx-target="#staff-slot-container"
+                        hx-trigger="change"
+                        hx-include="[name='doctor'],[name='date']"
+                    >
+                    {% for error in form.date.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-12 col-md-3 d-flex align-items-end">
+                    <button
+                        type="submit"
+                        class="btn btn-outline-secondary w-100"
+                        formaction="{% url 'staffportal:reception_book' patient.id %}"
+                        formmethod="get"
+                        formnovalidate
+                    >
+                        Refresh Slots
+                    </button>
+                </div>
+            </div>
+
+            <div id="staff-slot-container" class="mb-4">
+                {% include "staffportal/includes/_staff_slot_picker.html" with slots=slots selected_date=selected_date doctor=selected_doctor %}
+            </div>
+            {% for error in form.slot_start.errors %}
+                <div class="text-danger small mb-3">{{ error }}</div>
+            {% endfor %}
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="{{ form.source.id_for_label }}">{{ form.source.label }}</label>
+                    {{ form.source }}
+                </div>
+                <div class="col-12 col-md-8">
+                    <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>
+                    {{ form.reason }}
+                </div>
+            </div>
+
+            <div class="border rounded p-3 bg-light mb-4">
+                <div class="form-check mb-2">
+                    {{ form.override_limits }}
+                    <label class="form-check-label fw-semibold" for="{{ form.override_limits.id_for_label }}">
+                        {{ form.override_limits.label }}
+                    </label>
+                </div>
+                <div>
+                    <label class="form-label small text-muted" for="{{ form.override_reason.id_for_label }}">
+                        {{ form.override_reason.label }} (audited; cannot override double-booking)
+                    </label>
+                    {{ form.override_reason }}
+                    {% for error in form.override_reason.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-hms btn-lg">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

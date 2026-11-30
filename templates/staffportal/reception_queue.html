@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Reception Queue — Staff Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Reception Queue</h1>
+        <p class="text-muted mb-0">Hospital time: {{ selected_date|date:"D, d M Y" }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-warning text-dark" href="{% url 'staffportal:reception_needs_reschedule' %}">Needs Reschedule Queue</a>
+        <a class="btn btn-primary-hms" href="{% url 'staffportal:reception_patients' %}">Find / Register Patient</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-sm-4 col-md-3">
+                <label class="form-label" for="id_date">Date</label>
+                <input type="date" class="form-control" id="id_date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+            </div>
+            <div class="col-12 col-sm-4 col-md-4">
+                <label class="form-label" for="id_doctor">Doctor</label>
+                <select class="form-select" id="id_doctor" name="doctor">
+                    <option value="">All active doctors</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if selected_doctor_id == doc.id|stringformat:"s" %}selected{% endif %}>
+                            Dr. {{ doc.user.full_name }} ({{ doc.department.name }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-sm-4 col-md-3">
+                <label class="form-label" for="id_status">Status</label>
+                <select class="form-select" id="id_status" name="status">
+                    <option value="">All statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary-hms">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Time &amp; Ref</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ appt.start_at|date:"H:i" }} – {{ appt.end_at|date:"H:i" }}</div>
+                            <div class="small text-muted">{{ appt.ref_code }} · {{ appt.get_source_display }}</div>
+                        </td>
+                        <td>
+                            <a class="fw-semibold text-decoration-none" href="{% url 'staffportal:patient_detail' appt.patient.id %}">
+                                {{ appt.patient.name }}
+                            </a>
+                            <div class="small text-muted">{{ appt.patient.mrn }} · {{ appt.patient.phone }}</div>
+                            {% if not appt.patient.email and not appt.patient.user_id %}
+                                <span class="badge text-bg-warning text-dark mt-1">No email on file</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>Dr. {{ appt.doctor.user.full_name }}</div>
+                            <div class="small text-muted">{{ appt.doctor.department.name }}</div>
+                        </td>
+                        <td>
+                            <span class="badge text-bg-light border text-dark">{{ appt.get_status_display }}</span>
+                            {% if appt.needs_reschedule %}
+                                <span class="badge text-bg-warning text-dark">Needs reschedule</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% if appt.status == "SCHEDULED" %}
+                                    <form method="post" action="{% url 'staffportal:reception_checkin' appt.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-sm btn-success">Check In</button>
+                                    </form>
+                                    <form method="post" action="{% url 'staffportal:reception_noshow' appt.id %}"
+                                          data-confirm-message="Mark {{ appt.ref_code }} as No-Show?">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">No-Show</button>
+                                    </form>
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'staffportal:reception_reschedule' appt.id %}">Reschedule</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'staffportal:reception_cancel' appt.id %}">Cancel</a>
+                                {% elif appt.status == "CHECKED_IN" %}
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'staffportal:reception_cancel' appt.id %}">Cancel</a>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-muted">No appointments match the selected filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "includes/pagination.html" with page_obj=page_obj query_prefix=query_prefix %}
+    </div>
+</div>
+{% endblock %}

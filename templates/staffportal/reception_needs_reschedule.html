@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Needs Reschedule Queue — Staff Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Appointments Needing Reschedule</h1>
+        <p class="text-muted mb-0">Affected by approved doctor leave, schedule edits, or holidays.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'staffportal:reception_queue' %}">Back to Daily Queue</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Date &amp; Time</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in page_obj %}
+                    <tr>
+                        <td class="fw-semibold">{{ appt.ref_code }}</td>
+                        <td>{{ appt.start_at|date:"D, d M Y · H:i" }}</td>
+                        <td>
+                            <a class="fw-semibold text-decoration-none" href="{% url 'staffportal:patient_detail' appt.patient.id %}">
+                                {{ appt.patient.name }}
+                            </a>
+                            <div class="small text-muted">{{ appt.patient.phone }}</div>
+                            {% if not appt.patient.email and not appt.patient.user_id %}
+                                <span class="badge text-bg-warning text-dark mt-1">No email on file — contact by phone</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>Dr. {{ appt.doctor.user.full_name }}</div>
+                            <div class="small text-muted">{{ appt.doctor.department.name }}</div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a class="btn btn-sm btn-primary-hms" href="{% url 'staffportal:reception_reschedule' appt.id %}">Reschedule</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'staffportal:reception_cancel' appt.id %}">Cancel</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-muted">No appointments currently need rescheduling.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "includes/pagination.html" with page_obj=page_obj %}
+    </div>
+</div>
+{% endblock %}

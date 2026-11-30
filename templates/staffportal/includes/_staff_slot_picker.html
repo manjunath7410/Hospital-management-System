@@ -1,0 +1,29 @@
+<fieldset>
+    <legend class="h6 fw-semibold mb-3">
+        Staff slots for {% if doctor %}Dr. {{ doctor.user.full_name }} — {% endif %}{{ selected_date|date:"D, d M Y" }} (Hospital Time)
+    </legend>
+    {% if slots %}
+        <div class="d-flex flex-wrap gap-2">
+            {% for slot in slots %}
+                <div>
+                    <input
+                        type="radio"
+                        class="btn-check"
+                        name="slot_start"
+                        id="staff_slot_{{ forloop.counter }}"
+                        value="{{ slot.start_at.isoformat }}"
+                        autocomplete="off"
+                        required
+                    >
+                    <label class="btn btn-outline-primary slot-option-label" for="staff_slot_{{ forloop.counter }}">
+                        {{ slot.local_start|time:"H:i" }}
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info mb-0" role="status">
+            No slots are available for {{ selected_date|date:"D, d M Y" }}. Please try another date or doctor.
+        </div>
+    {% endif %}
+</fieldset>

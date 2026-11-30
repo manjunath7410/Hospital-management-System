@@ -10,15 +10,112 @@ urlpatterns = [
     path("", views.staff_home_view, name="home"),
     path("account/", views.staff_account_view, name="account"),
     path("account/password/", views.staff_change_password_view, name="change_password"),
+    # Reception operations
+    path("queue/", views.reception_queue_view, name="reception_queue"),
+    path(
+        "reschedule-queue/",
+        views.reception_needs_reschedule_view,
+        name="reception_needs_reschedule",
+    ),
+    path("patients/", views.reception_patient_search_view, name="reception_patients"),
+    path(
+        "patients/register/",
+        views.reception_patient_register_view,
+        name="reception_patient_register",
+    ),
     path(
         "patients/<uuid:patient_id>/",
         views.staff_patient_detail_view,
         name="patient_detail",
     ),
-    # Doctor own schedule & leave
+    path(
+        "patients/<uuid:patient_id>/edit/",
+        views.reception_patient_edit_view,
+        name="reception_patient_edit",
+    ),
+    path(
+        "patients/<uuid:patient_id>/link/",
+        views.reception_patient_link_view,
+        name="reception_patient_link",
+    ),
+    path(
+        "patients/<uuid:patient_id>/book/",
+        views.reception_book_view,
+        name="reception_book",
+    ),
+    path(
+        "patients/<uuid:patient_id>/slots/",
+        views.reception_book_slots_htmx_view,
+        name="reception_book_slots",
+    ),
+    path(
+        "appointments/<uuid:appointment_id>/checkin/",
+        views.reception_checkin_view,
+        name="reception_checkin",
+    ),
+    path(
+        "appointments/<uuid:appointment_id>/noshow/",
+        views.reception_noshow_view,
+        name="reception_noshow",
+    ),
+    path(
+        "appointments/<uuid:appointment_id>/reschedule/",
+        views.reception_reschedule_view,
+        name="reception_reschedule",
+    ),
+    path(
+        "appointments/<uuid:appointment_id>/reschedule/slots/",
+        views.reception_reschedule_slots_htmx_view,
+        name="reception_reschedule_slots",
+    ),
+    path(
+        "appointments/<uuid:appointment_id>/cancel/",
+        views.reception_cancel_view,
+        name="reception_cancel",
+    ),
+    # Doctor consultations, visit notes, own schedule & leave
+    path("doctor/today/", views.doctor_today_view, name="doctor_today"),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/",
+        views.doctor_consultation_view,
+        name="doctor_consultation",
+    ),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/start/",
+        views.doctor_start_consultation_view,
+        name="doctor_start_consultation",
+    ),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/complete/",
+        views.doctor_complete_consultation_view,
+        name="doctor_complete_consultation",
+    ),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/notes/",
+        views.doctor_save_note_view,
+        name="doctor_save_note",
+    ),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/notes/finalise/",
+        views.doctor_finalise_note_view,
+        name="doctor_finalise_note",
+    ),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/notes/amend/",
+        views.doctor_amend_note_view,
+        name="doctor_amend_note",
+    ),
+    path(
+        "doctor/appointments/<uuid:appointment_id>/prescription/add/",
+        views.doctor_add_prescription_view,
+        name="doctor_add_prescription",
+    ),
     path("doctor/schedule/", views.doctor_own_schedule_view, name="doctor_schedule"),
     path("doctor/leave/", views.doctor_leave_request_view, name="doctor_leave"),
-    # Hospital Admin directory & scheduling
+    # Hospital Admin directory, staff & scheduling
+    path("admin/dashboard/", views.admin_dashboard_view, name="admin_dashboard"),
+    path("admin/staff/", views.admin_staff_list_view, name="admin_staff_list"),
+    path("admin/staff/<uuid:user_id>/", views.admin_staff_edit_view, name="admin_staff_edit"),
     path("admin/departments/", views.admin_departments_view, name="admin_departments"),
     path(
         "admin/departments/<uuid:department_id>/",

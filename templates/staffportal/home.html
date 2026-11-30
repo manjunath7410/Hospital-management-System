@@ -21,12 +21,27 @@
     </div>
 </div>
 
+{% if is_receptionist or is_admin %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Reception Operations</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:reception_queue' %}">Daily Queue</a>
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:reception_patients' %}">Patient Search</a>
+            <a class="btn btn-outline-primary" href="{% url 'staffportal:reception_patient_register' %}">Register Patient</a>
+            <a class="btn btn-outline-warning text-dark" href="{% url 'staffportal:reception_needs_reschedule' %}">Needs Reschedule Queue</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 {% if is_doctor %}
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
         <h2 class="h5 mb-3">Doctor Operations</h2>
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary-hms" href="{% url 'staffportal:doctor_schedule' %}">My Schedule</a>
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:doctor_today' %}">Today's Consultations</a>
+            <a class="btn btn-outline-primary" href="{% url 'staffportal:doctor_schedule' %}">My Schedule</a>
             <a class="btn btn-outline-secondary" href="{% url 'staffportal:doctor_leave' %}">Request Leave</a>
         </div>
     </div>
@@ -38,8 +53,10 @@
     <div class="card-body p-4">
         <h2 class="h5 mb-3">Hospital Administration</h2>
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_departments' %}">Departments</a>
-            <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_doctors' %}">Doctors &amp; Schedules</a>
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_dashboard' %}">Admin Dashboard</a>
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_staff_list' %}">Staff &amp; Roles</a>
+            <a class="btn btn-outline-primary" href="{% url 'staffportal:admin_departments' %}">Departments</a>
+            <a class="btn btn-outline-primary" href="{% url 'staffportal:admin_doctors' %}">Doctors &amp; Schedules</a>
             <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_leave_list' %}">Leave Approvals</a>
             <a class="btn btn-outline-secondary" href="{% url 'staffportal:admin_holidays' %}">Holidays</a>
         </div>
