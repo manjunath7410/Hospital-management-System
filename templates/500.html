@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error — Hospital Management System{% endblock %}
+
+{% block content %}
+<section class="row justify-content-center py-5" aria-labelledby="error-500-heading">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5 text-center">
+                <p class="text-uppercase fw-semibold text-danger mb-2">Error 500</p>
+                <h1 id="error-500-heading" class="h3 mb-3">Something Went Wrong</h1>
+                <p class="text-muted mb-0">
+                    An unexpected error occurred. Please try again later or contact hospital support.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

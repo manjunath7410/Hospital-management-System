@@ -1,0 +1,77 @@
+/* Calm, accessible medical-service design system (WCAG 2.1 AA) */
+
+:root {
+    --hms-primary: #0f4c5c;
+    --hms-primary-dark: #0a3642;
+    --hms-accent: #1b7f79;
+    --hms-focus: #ffbf47;
+    --hms-text: #1c242b;
+    --hms-muted: #52606d;
+}
+
+body {
+    color: var(--hms-text);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.bg-primary-hms {
+    background-color: var(--hms-primary) !important;
+}
+
+.btn-primary-hms {
+    background-color: var(--hms-primary);
+    border-color: var(--hms-primary);
+    color: #ffffff;
+    min-height: 44px;
+    padding: 0.5rem 1.125rem;
+}
+
+.btn-primary-hms:hover,
+.btn-primary-hms:focus-visible {
+    background-color: var(--hms-primary-dark);
+    border-color: var(--hms-primary-dark);
+    color: #ffffff;
+}
+
+/* Large touch targets for interactive controls */
+.btn,
+.form-control,
+.form-select {
+    min-height: 44px;
+}
+
+.btn-sm {
+    min-height: 36px;
+}
+
+/* Visible high-contrast keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--hms-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000000;
+}
+
+.skip-link:focus {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2000;
+    padding: 0.75rem 1rem;
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 600;
+    border-radius: 0.375rem;
+}
+
+@media (max-width: 360px) {
+    .container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
