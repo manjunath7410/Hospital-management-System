@@ -85,6 +85,7 @@ MIDDLEWARE = [
     "apps.accounts.middleware.Staff2FAAndTimeoutMiddleware",
     "apps.accounts.middleware.NoCacheAuthenticatedMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.core.middleware.HospitalTimezoneMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 

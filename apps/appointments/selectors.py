@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime, time, timedelta
 
 from django.db.models import QuerySet
 from django.http import Http404
+from django.utils import timezone
 
 from apps.accounts.roles import ROLE_DOCTOR, ROLE_HOSPITAL_ADMIN, ROLE_RECEPTIONIST, user_has_role
 from apps.directory.models import DoctorProfile
@@ -59,19 +60,43 @@ def get_available_slots_for_doctor_and_date(
     )
 
 
-def list_appointments_for_patient(*, patient) -> QuerySet[Appointment]:
-    return (
+def list_appointments_for_patient(*, patient, status_scope: str = "all") -> QuerySet[Appointment]:
+    qs = (
         Appointment.objects.filter(patient=patient)
         .select_related("doctor", "doctor__user", "doctor__department", "patient")
-        .order_by("-start_at")
+        .prefetch_related("visit_note")
     )
+    now_utc = timezone.now()
+    if status_scope == "upcoming":
+        return qs.filter(
+            status__in=[
+                AppointmentStatus.SCHEDULED,
+                AppointmentStatus.CHECKED_IN,
+                AppointmentStatus.IN_CONSULTATION,
+            ],
+            end_at__gt=now_utc,
+        ).order_by("start_at")
+    if status_scope == "past":
+        return qs.exclude(
+            status__in=[
+                AppointmentStatus.SCHEDULED,
+                AppointmentStatus.CHECKED_IN,
+                AppointmentStatus.IN_CONSULTATION,
+            ],
+            end_at__gt=now_utc,
+        ).order_by("-start_at")
+    return qs.order_by("-start_at")
 
 
 def get_appointment_for_patient(*, appointment_id, patient) -> Appointment:
     try:
-        return Appointment.objects.select_related(
-            "doctor", "doctor__user", "doctor__department", "patient"
-        ).get(id=appointment_id, patient=patient)
+        return (
+            Appointment.objects.select_related(
+                "doctor", "doctor__user", "doctor__department", "patient"
+            )
+            .prefetch_related("events")
+            .get(id=appointment_id, patient=patient)
+        )
     except Appointment.DoesNotExist as exc:
         raise Http404("Appointment not found.") from exc
 
