@@ -19,3 +19,4 @@ This file records minor design and engineering choices made while implementing `
 | D-13 | 2 | Generate `PatientProfile.mrn` using a single-row `PatientMRNCounter` locked with `select_for_update()`. | Pure Django ORM, safe under concurrent PostgreSQL transactions without raw SQL. |
 | D-14 | 2 | `get_client_ip` reads `REMOTE_ADDR` directly by default. | Prevents untrusted `X-Forwarded-For` header spoofing until reverse-proxy trust configuration is added in Phase 8. |
 | D-15 | 2 | Configure `django-axes` with `AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]` and lowercase username normalization. | Prevents one user mistyping a password on shared hospital Wi-Fi from locking out all staff. |
+| D-16 | 3 | Enforce the online 60-day booking window as a rolling UTC timestamp (`now + timedelta(days=60)`) and 60-minute lead time (`now + timedelta(minutes=60)`). | Consistent with the 60-minute lead time phrasing and exact across midnight and timezone boundaries. |

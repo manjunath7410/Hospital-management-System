@@ -34,6 +34,12 @@ class AuditAction(models.TextChoices):
     PATIENT_RECORD_VIEWED = "PATIENT_RECORD_VIEWED", "Patient record viewed"
     STAFF_OVERRIDE = "STAFF_OVERRIDE", "Staff booking rule override"
     DATA_EXPORTED = "DATA_EXPORTED", "Report data exported"
+    DEPARTMENT_SAVED = "DEPARTMENT_SAVED", "Department created or updated"
+    DOCTOR_SAVED = "DOCTOR_SAVED", "Doctor profile created or updated"
+    SCHEDULE_UPDATED = "SCHEDULE_UPDATED", "Doctor schedule updated"
+    EXCEPTION_REQUESTED = "EXCEPTION_REQUESTED", "Schedule exception requested"
+    EXCEPTION_REVIEWED = "EXCEPTION_REVIEWED", "Schedule exception reviewed"
+    HOLIDAY_SAVED = "HOLIDAY_SAVED", "Holiday created or deleted"
 
 
 class ImmutableAuditQuerySet(models.QuerySet):
