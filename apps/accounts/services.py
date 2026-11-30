@@ -360,3 +360,75 @@ def verify_totp_or_backup(*, request, user, token: str) -> bool:
         metadata={"stage": "verify"},
     )
     return False
+
+
+def create_staff_user(
+    *,
+    email: str,
+    full_name: str,
+    phone: str,
+    password: str,
+    role_names: list[str],
+    actor,
+    ip_address: str | None = None,
+):
+    """Create a staff User with assigned role groups and audit entry."""
+    normalized_email = email.strip().lower()
+    valid_staff_roles = [r for r in role_names if r in STAFF_ROLES]
+    if not valid_staff_roles:
+        raise ValueError("At least one valid staff role is required.")
+
+    with transaction.atomic():
+        user = User.objects.create_user(
+            email=normalized_email,
+            password=password,
+            full_name=full_name.strip(),
+            phone=phone.strip(),
+            is_staff=True,
+        )
+        groups = list(Group.objects.filter(name__in=valid_staff_roles))
+        user.groups.set(groups)
+        log_audit_event(
+            action=AuditAction.ROLE_CHANGED,
+            actor=actor,
+            object_type="User",
+            object_id=str(user.id),
+            ip_address=ip_address,
+            metadata={"op": "create_staff", "roles": sorted(g.name for g in groups)},
+        )
+    return user
+
+
+def update_staff_user_roles_and_status(
+    *,
+    target_user,
+    role_names: list[str],
+    is_active: bool,
+    actor,
+    ip_address: str | None = None,
+):
+    """Update a staff user's roles and active flag (with self-lockout guard)."""
+    valid_staff_roles = [r for r in role_names if r in STAFF_ROLES]
+    if target_user.pk == actor.pk and not is_active:
+        raise ValueError("You cannot deactivate your own account.")
+
+    with transaction.atomic():
+        locked = User.objects.select_for_update(of=("self",)).get(pk=target_user.pk)
+        groups = list(Group.objects.filter(name__in=valid_staff_roles))
+        locked.groups.set(groups)
+        locked.is_staff = bool(groups)
+        locked.is_active = is_active
+        locked.save(update_fields=["is_staff", "is_active", "updated_at"])
+        log_audit_event(
+            action=AuditAction.ROLE_CHANGED,
+            actor=actor,
+            object_type="User",
+            object_id=str(locked.id),
+            ip_address=ip_address,
+            metadata={
+                "op": "update_staff",
+                "is_active": is_active,
+                "roles": sorted(g.name for g in groups),
+            },
+        )
+    return locked
