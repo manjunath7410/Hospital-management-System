@@ -1,36 +1,145 @@
 {% extends "base.html" %}
 
-{% block title %}Sign In — Hospital Management System{% endblock %}
+{% block title %}Sign In — Access Your Portal{% endblock %}
 
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-3">Sign In</h1>
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
-                    {% endif %}
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+{% block body_class %}d-flex flex-column min-vh-100 hms-dark-shell{% endblock %}
+
+{% block main %}
+<main id="main-content" class="flex-grow-1 hms-portal-hub py-4 py-md-5" tabindex="-1">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <span class="hms-shield-emblem" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M12 8v6"></path>
+                        <path d="M9 11h6"></path>
+                    </svg>
+                </span>
+            </div>
+            <h1 class="h2 fw-bold text-white mb-2">Access Your Portal</h1>
+            <p class="hms-section-subtitle mb-0">
+                Common sign-in for Patients, Receptionists, Doctors, and Hospital Administrators
+            </p>
+        </div>
+
+        <div class="container px-0 mb-3">
+            {% include "includes/messages.html" %}
+        </div>
+
+        <div class="row g-3 justify-content-center mb-4">
+            <div class="col-12 col-md-5 col-lg-4">
+                <button
+                    type="button"
+                    class="hms-portal-card hms-portal-card--patient text-center w-100 js-portal-option {% if selected_portal == 'patient' %}is-active{% endif %}"
+                    aria-pressed="{% if selected_portal == 'patient' %}true{% else %}false{% endif %}"
+                    data-portal="patient"
+                    data-portal-title="Patient Portal Sign In"
+                    data-portal-description="Enter your registered email and password to view appointments, reschedule visits, and read finalised clinical notes."
+                >
+                    <span class="hms-portal-icon mx-auto mb-2" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </span>
+                    <span class="d-block h5 fw-bold text-white mb-1">Patient Portal</span>
+                    <span class="d-block small hms-section-subtitle">
+                        Appointments, finalised visit notes &amp; prescriptions
+                    </span>
+                </button>
+            </div>
+
+            <div class="col-12 col-md-5 col-lg-4">
+                <button
+                    type="button"
+                    class="hms-portal-card hms-portal-card--staff text-center w-100 js-portal-option {% if selected_portal == 'staff' %}is-active{% endif %}"
+                    aria-pressed="{% if selected_portal == 'staff' %}true{% else %}false{% endif %}"
+                    data-portal="staff"
+                    data-portal-title="Staff Portal Sign In (2FA Protected)"
+                    data-portal-description="Receptionists, Doctors, and Hospital Admins sign in here and verify with TOTP two-factor authentication."
+                >
+                    <span class="hms-portal-icon mx-auto mb-2" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <span class="d-block h5 fw-bold text-white mb-1">Staff Portal</span>
+                    <span class="d-block small hms-section-subtitle mb-2">
+                        Reception · Doctor · Hospital Admin (TOTP 2FA)
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-6">
+                <div class="hms-auth-panel p-4 p-md-5">
+                    <div class="hms-auth-notice p-3 mb-4" role="status" aria-live="polite">
+                        <div id="js-portal-banner-title" class="fw-semibold small text-white mb-1">
+                            {% if selected_portal == "patient" %}
+                                Patient Portal Sign In
+                            {% elif selected_portal == "staff" %}
+                                Staff Portal Sign In (2FA Protected)
+                            {% else %}
+                                Unified Portal Authentication
                             {% endif %}
                         </div>
-                    {% endfor %}
-                    <button type="submit" class="btn btn-primary-hms w-100">Sign in</button>
-                </form>
-                <div class="d-flex justify-content-between small mt-3">
-                    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
-                    <a href="{% url 'accounts:register' %}">Create patient account</a>
+                        <div id="js-portal-banner-text" class="small hms-section-subtitle mb-0">
+                            {% if selected_portal == "patient" %}
+                                Enter your registered email and password to view appointments, reschedule visits, and read finalised clinical notes.
+                            {% elif selected_portal == "staff" %}
+                                Receptionists, Doctors, and Hospital Admins sign in here and verify with TOTP two-factor authentication.
+                            {% else %}
+                                Sign in once with your email and password — your account automatically opens your Patient or Staff workspace.
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-semibold mb-0" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-link hms-link-light p-0 js-toggle-password"
+                                    data-target-input="{{ form.password.id_for_label }}"
+                                    aria-pressed="false"
+                                >Show</button>
+                            </div>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn hms-btn-gradient w-100">Sign In</button>
+                    </form>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 small mt-4 pt-3 border-top border-secondary-subtle">
+                        <a class="hms-link-light" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+                        <a class="hms-link-light" href="{% url 'accounts:register' %}">New patient? Create account</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</main>
 {% endblock %}

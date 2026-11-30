@@ -22,3 +22,46 @@ document.addEventListener("submit", function (event) {
         event.preventDefault();
     }
 });
+
+/* Unified portal selector and accessible password visibility toggle on /login/ */
+document.addEventListener("click", function (event) {
+    var portalBtn = event.target.closest(".js-portal-option");
+    if (portalBtn) {
+        event.preventDefault();
+        var portalCards = document.querySelectorAll(".js-portal-option");
+        portalCards.forEach(function (card) {
+            card.classList.remove("is-active");
+            card.setAttribute("aria-pressed", "false");
+        });
+        portalBtn.classList.add("is-active");
+        portalBtn.setAttribute("aria-pressed", "true");
+
+        var titleEl = document.getElementById("js-portal-banner-title");
+        var textEl = document.getElementById("js-portal-banner-text");
+        if (titleEl && portalBtn.dataset.portalTitle) {
+            titleEl.textContent = portalBtn.dataset.portalTitle;
+        }
+        if (textEl && portalBtn.dataset.portalDescription) {
+            textEl.textContent = portalBtn.dataset.portalDescription;
+        }
+
+        var emailInput = document.getElementById("id_email");
+        if (emailInput) {
+            emailInput.focus();
+        }
+        return;
+    }
+
+    var togglePwBtn = event.target.closest(".js-toggle-password");
+    if (togglePwBtn) {
+        event.preventDefault();
+        var targetId = togglePwBtn.getAttribute("data-target-input") || "id_password";
+        var input = document.getElementById(targetId);
+        if (input) {
+            var show = input.getAttribute("type") === "password";
+            input.setAttribute("type", show ? "text" : "password");
+            togglePwBtn.setAttribute("aria-pressed", show ? "true" : "false");
+            togglePwBtn.textContent = show ? "Hide" : "Show";
+        }
+    }
+});

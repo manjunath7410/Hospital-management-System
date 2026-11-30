@@ -1,52 +1,152 @@
 {% extends "base.html" %}
 
-{% block title %}Hospital Management System{% endblock %}
+{% block title %}Hospital Management System — Integrated Patient &amp; Clinical Portal{% endblock %}
 
-{% block content %}
-<section class="py-4 py-md-5" aria-labelledby="home-heading">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-8">
-            <h1 id="home-heading" class="display-6 fw-semibold mb-3">
-                Patient Care &amp; Appointment Portal
+{% block body_class %}d-flex flex-column min-vh-100 hms-dark-shell{% endblock %}
+
+{% block main %}
+<main id="main-content" class="flex-grow-1" tabindex="-1">
+    <section class="hms-hero-section text-center" aria-labelledby="home-heading">
+        <div class="container">
+            <div class="mb-3">
+                <span class="hms-shield-emblem" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M12 8v6"></path>
+                        <path d="M9 11h6"></path>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <span class="hms-hero-pill">
+                    <span aria-hidden="true">&#10022;</span>
+                    <span>Integrated Patient &amp; Clinical Operations</span>
+                </span>
+            </div>
+
+            <h1 id="home-heading" class="display-5 fw-bold text-white mb-3">
+                Hospital Management System:<br class="d-none d-md-inline"> Coordinated Care Made Simple
             </h1>
-            <p class="lead text-muted mb-4">
-                Find a specialist by department, view consultation schedules, and manage your hospital visits securely.
+            <p class="lead hms-hero-subtitle mb-4">
+                Combining compassionate outpatient care with reliable scheduling, clinical visit documentation, and role-based hospital operations.
             </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-primary-hms" href="{% url 'portal:doctor_list' %}">Find a Doctor</a>
-                <a class="btn btn-outline-secondary" href="{% url 'portal:department_list' %}">Browse Departments</a>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a class="btn hms-btn-gradient" href="{% url 'portal:department_list' %}">Discover Departments</a>
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
-                        <a class="btn btn-outline-primary" href="{% url 'staffportal:home' %}">Staff Portal</a>
+                        <a class="btn hms-btn-gradient" href="{% url 'staffportal:home' %}">Open Staff Portal</a>
                     {% else %}
-                        <a class="btn btn-outline-primary" href="{% url 'portal:dashboard' %}">My Dashboard</a>
+                        <a class="btn hms-btn-gradient" href="{% url 'portal:dashboard' %}">My Dashboard</a>
                     {% endif %}
                 {% else %}
-                    <a class="btn btn-outline-secondary" href="{% url 'accounts:register' %}">Register</a>
+                    <a class="btn hms-btn-gradient" href="{% url 'accounts:login' %}">Common Login</a>
                 {% endif %}
+                <a class="btn hms-btn-gradient" href="{% url 'portal:doctor_list' %}">Find a Doctor</a>
+            </div>
+
+            <div class="container mt-4">
+                {% include "includes/messages.html" %}
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-{% if departments %}
-<section class="py-3" aria-labelledby="dept-preview-heading">
-    <h2 id="dept-preview-heading" class="h4 mb-3">Departments</h2>
-    <div class="row g-3">
-        {% for dept in departments %}
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <h3 class="h5 card-title">{{ dept.name }}</h3>
-                    <p class="card-text text-muted small">{{ dept.description|default:"Clinical specialist department." }}</p>
-                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'portal:doctor_list' %}?department={{ dept.id }}">
-                        View doctors ({{ dept.active_doctor_count }})
-                    </a>
+    <section class="hms-portal-hub" aria-labelledby="portal-choice-heading">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 id="portal-choice-heading" class="h1 fw-bold text-white mb-2">Access Your Portal</h2>
+                <p class="hms-section-subtitle mb-0">Choose your portal to get started — one unified login routes every user securely.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-12 col-md-6 col-lg-5">
+                    <div class="hms-portal-card hms-portal-card--patient text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="hms-portal-icon mx-auto mb-3" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                            <h3 class="h4 fw-bold text-white mb-2">Patient Portal</h3>
+                            <p class="small hms-portal-card-text mb-4">
+                                Book and manage outpatient appointments, access finalised clinical visit notes, and print prescriptions securely.
+                            </p>
+                        </div>
+                        <div>
+                            {% if user.is_authenticated and not user.is_staff %}
+                                <a class="btn hms-portal-btn w-100" href="{% url 'portal:dashboard' %}">Access Patient Portal</a>
+                            {% else %}
+                                <a class="btn hms-portal-btn w-100" href="{% url 'accounts:login' %}?portal=patient">Access Patient Portal</a>
+                                <div class="small mt-3">
+                                    <a class="hms-link-light" href="{% url 'accounts:register' %}">New patient? Create account</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-5">
+                    <div class="hms-portal-card hms-portal-card--staff text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="hms-portal-icon mx-auto mb-3" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="h4 fw-bold text-white mb-2">Staff Portal</h3>
+                            <p class="small hms-portal-card-text mb-3">
+                                Run reception queues, conduct consultations with visit notes and prescriptions, manage schedules, reports, and hospital operations.
+                            </p>
+                            <div class="d-flex flex-wrap justify-content-center gap-1 mb-4">
+                                <span class="hms-role-chip">Receptionist</span>
+                                <span class="hms-role-chip">Doctor</span>
+                                <span class="hms-role-chip">Hospital Admin</span>
+                            </div>
+                        </div>
+                        <div>
+                            {% if user.is_authenticated and user.is_staff %}
+                                <a class="btn hms-portal-btn w-100" href="{% url 'staffportal:home' %}">Access Staff Portal</a>
+                            {% else %}
+                                <a class="btn hms-portal-btn w-100" href="{% url 'accounts:login' %}?portal=staff">Access Staff Portal</a>
+                                <div class="small hms-section-subtitle mt-3">Mandatory TOTP two-factor authentication</div>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
+    </section>
+
+    {% if departments %}
+    <section class="pb-5 pt-2" aria-labelledby="dept-preview-heading">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 id="dept-preview-heading" class="h4 text-white mb-0">Clinical Departments</h2>
+                <a class="small hms-link-light" href="{% url 'portal:department_list' %}">View all departments</a>
+            </div>
+            <div class="row g-3">
+                {% for dept in departments %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="hms-dept-dark-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <h3 class="h5 fw-semibold text-white mb-2">{{ dept.name }}</h3>
+                            <p class="hms-dept-desc small mb-3">{{ dept.description|default:"Clinical specialist department." }}</p>
+                        </div>
+                        <div>
+                            <a class="btn btn-sm hms-portal-btn" href="{% url 'portal:doctor_list' %}?department={{ dept.id }}">
+                                View doctors ({{ dept.active_doctor_count }})
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</main>
 {% endblock %}

@@ -121,10 +121,18 @@ def login_view(request):
                 return redirect(next_url)
             return redirect("portal:dashboard")
 
+    selected_portal = (request.GET.get("portal") or "all").strip().lower()
+    if selected_portal not in ("all", "patient", "staff"):
+        selected_portal = "all"
+
     return render(
         request,
         "accounts/login.html",
-        {"form": form, "next": request.GET.get("next", "")},
+        {
+            "form": form,
+            "next": request.GET.get("next", ""),
+            "selected_portal": selected_portal,
+        },
     )
 
 

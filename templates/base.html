@@ -12,17 +12,19 @@
     <link rel="stylesheet" href="{% static 'css/hms.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100 bg-light text-dark">
+<body class="{% block body_class %}d-flex flex-column min-vh-100 bg-light text-dark{% endblock %}">
     <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
 
     {% include "includes/navbar.html" %}
 
+    {% block main %}
     <main id="main-content" class="flex-grow-1 py-4" tabindex="-1">
         <div class="container">
             {% include "includes/messages.html" %}
             {% block content %}{% endblock %}
         </div>
     </main>
+    {% endblock %}
 
     {% include "includes/footer.html" %}
 

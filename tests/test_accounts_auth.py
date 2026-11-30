@@ -243,3 +243,29 @@ def test_resend_verification_email_for_unverified_and_verified(create_user):
     resp2 = client.post(reverse("accounts:resend_verification"))
     assert resp2.status_code == 302
     assert len(mail.outbox) == 0
+
+
+@pytest.mark.django_db
+def test_common_login_portal_selection_and_unified_home():
+    client = Client()
+    home_resp = client.get(reverse("portal:home"))
+    assert home_resp.status_code == 200
+    home_html = home_resp.content.decode()
+    assert "Access Your Portal" in home_html
+    assert "Patient Portal" in home_html
+    assert "Staff Portal" in home_html
+    assert "Shree Medicare" not in home_html
+
+    for portal, expected in (
+        ("", "Unified Portal Authentication"),
+        ("invalid<xss>", "Unified Portal Authentication"),
+        ("patient", "Patient Portal Sign In"),
+        ("staff", "Staff Portal Sign In (2FA Protected)"),
+    ):
+        url = reverse("accounts:login") + (f"?portal={portal}" if portal else "")
+        resp = client.get(url)
+        assert resp.status_code == 200
+        html = resp.content.decode()
+        assert expected in html
+        assert "js-portal-option" in html
+        assert "js-toggle-password" in html
