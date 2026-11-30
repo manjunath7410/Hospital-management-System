@@ -19,7 +19,7 @@
             </div>
             <h1 class="h2 fw-bold text-white mb-2">Access Your Portal</h1>
             <p class="hms-section-subtitle mb-0">
-                Common sign-in for Patients, Receptionists, Doctors, and Hospital Administrators
+                Common sign-in for Patients and Hospital Administration (Receptionist · Doctor · Hospital Admin)
             </p>
         </div>
 
@@ -55,19 +55,19 @@
             <div class="col-12 col-md-5 col-lg-4">
                 <button
                     type="button"
-                    class="hms-portal-card hms-portal-card--staff text-center w-100 js-portal-option {% if selected_portal == 'staff' %}is-active{% endif %}"
-                    aria-pressed="{% if selected_portal == 'staff' %}true{% else %}false{% endif %}"
-                    data-portal="staff"
-                    data-portal-title="Staff Portal Sign In (2FA Protected)"
-                    data-portal-description="Receptionists, Doctors, and Hospital Admins sign in here and verify with TOTP two-factor authentication."
+                    class="hms-portal-card hms-portal-card--staff text-center w-100 js-portal-option {% if selected_portal == 'admin' %}is-active{% endif %}"
+                    aria-pressed="{% if selected_portal == 'admin' %}true{% else %}false{% endif %}"
+                    data-portal="admin"
+                    data-portal-title="Administration Portal Sign In (2FA Protected)"
+                    data-portal-description="Receptionists, Doctors, and Hospital Administrators sign in here and verify via mandatory TOTP 2FA."
                 >
                     <span class="hms-portal-icon mx-auto mb-2" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                         </svg>
                     </span>
-                    <span class="d-block h5 fw-bold text-white mb-1">Staff Portal</span>
-                    <span class="d-block small hms-section-subtitle mb-2">
+                    <span class="d-block h5 fw-bold text-white mb-1">Administration Portal</span>
+                    <span class="d-block small hms-section-subtitle mb-1">
                         Reception · Doctor · Hospital Admin (TOTP 2FA)
                     </span>
                 </button>
@@ -81,8 +81,8 @@
                         <div id="js-portal-banner-title" class="fw-semibold small text-white mb-1">
                             {% if selected_portal == "patient" %}
                                 Patient Portal Sign In
-                            {% elif selected_portal == "staff" %}
-                                Staff Portal Sign In (2FA Protected)
+                            {% elif selected_portal == "admin" %}
+                                Administration Portal Sign In (2FA Protected)
                             {% else %}
                                 Unified Portal Authentication
                             {% endif %}
@@ -90,10 +90,10 @@
                         <div id="js-portal-banner-text" class="small hms-section-subtitle mb-0">
                             {% if selected_portal == "patient" %}
                                 Enter your registered email and password to view appointments, reschedule visits, and read finalised clinical notes.
-                            {% elif selected_portal == "staff" %}
-                                Receptionists, Doctors, and Hospital Admins sign in here and verify with TOTP two-factor authentication.
+                            {% elif selected_portal == "admin" %}
+                                Receptionists, Doctors, and Hospital Administrators sign in here and verify via mandatory TOTP 2FA.
                             {% else %}
-                                Sign in once with your email and password — your account automatically opens your Patient or Staff workspace.
+                                Sign in once with your email and password — your account automatically opens your Patient or Administration workspace.
                             {% endif %}
                         </div>
                     </div>
@@ -135,7 +135,12 @@
 
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 small mt-4 pt-3 border-top border-secondary-subtle">
                         <a class="hms-link-light" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
-                        <a class="hms-link-light" href="{% url 'accounts:register' %}">New patient? Create account</a>
+                        <span id="js-patient-register-wrap" class="{% if selected_portal == 'admin' %}d-none{% endif %}">
+                            <a class="hms-link-light" href="{% url 'accounts:register' %}">New patient? Create account</a>
+                        </span>
+                        <span id="js-admin-account-note" class="hms-section-subtitle {% if selected_portal != 'admin' %}d-none{% endif %}">
+                            Administration accounts are provisioned by a Hospital Admin.
+                        </span>
                     </div>
                 </div>
             </div>

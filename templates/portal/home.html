@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Hospital Management System — Integrated Patient &amp; Clinical Portal{% endblock %}
+{% block title %}Hospital Management System — Patient &amp; Administration Portals{% endblock %}
 
 {% block body_class %}d-flex flex-column min-vh-100 hms-dark-shell{% endblock %}
 
@@ -29,14 +29,14 @@
                 Hospital Management System:<br class="d-none d-md-inline"> Coordinated Care Made Simple
             </h1>
             <p class="lead hms-hero-subtitle mb-4">
-                Combining compassionate outpatient care with reliable scheduling, clinical visit documentation, and role-based hospital operations.
+                Combining compassionate outpatient care with reliable scheduling, clinical visit documentation, and full hospital administration in one system.
             </p>
 
             <div class="d-flex flex-wrap justify-content-center gap-3">
                 <a class="btn hms-btn-gradient" href="{% url 'portal:department_list' %}">Discover Departments</a>
                 {% if user.is_authenticated %}
                     {% if user.is_staff %}
-                        <a class="btn hms-btn-gradient" href="{% url 'staffportal:home' %}">Open Staff Portal</a>
+                        <a class="btn hms-btn-gradient" href="{% url 'staffportal:home' %}">Open Administration Portal</a>
                     {% else %}
                         <a class="btn hms-btn-gradient" href="{% url 'portal:dashboard' %}">My Dashboard</a>
                     {% endif %}
@@ -97,9 +97,9 @@
                                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                 </svg>
                             </div>
-                            <h3 class="h4 fw-bold text-white mb-2">Staff Portal</h3>
+                            <h3 class="h4 fw-bold text-white mb-2">Administration Portal</h3>
                             <p class="small hms-portal-card-text mb-3">
-                                Run reception queues, conduct consultations with visit notes and prescriptions, manage schedules, reports, and hospital operations.
+                                Run reception queues, walk-in registration &amp; booking, doctor consultations with visit notes, schedules, reports, CSV export, and audit logs.
                             </p>
                             <div class="d-flex flex-wrap justify-content-center gap-1 mb-4">
                                 <span class="hms-role-chip">Receptionist</span>
@@ -109,10 +109,10 @@
                         </div>
                         <div>
                             {% if user.is_authenticated and user.is_staff %}
-                                <a class="btn hms-portal-btn w-100" href="{% url 'staffportal:home' %}">Access Staff Portal</a>
+                                <a class="btn hms-portal-btn w-100" href="{% url 'staffportal:home' %}">Access Administration Portal</a>
                             {% else %}
-                                <a class="btn hms-portal-btn w-100" href="{% url 'accounts:login' %}?portal=staff">Access Staff Portal</a>
-                                <div class="small hms-section-subtitle mt-3">Mandatory TOTP two-factor authentication</div>
+                                <a class="btn hms-portal-btn w-100" href="{% url 'accounts:login' %}?portal=admin">Access Administration Portal</a>
+                                <div class="small hms-section-subtitle mt-3">Protected with TOTP two-factor authentication</div>
                             {% endif %}
                         </div>
                     </div>

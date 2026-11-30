@@ -122,7 +122,9 @@ def login_view(request):
             return redirect("portal:dashboard")
 
     selected_portal = (request.GET.get("portal") or "all").strip().lower()
-    if selected_portal not in ("all", "patient", "staff"):
+    if selected_portal == "staff":
+        selected_portal = "admin"
+    if selected_portal not in ("all", "patient", "admin"):
         selected_portal = "all"
 
     return render(

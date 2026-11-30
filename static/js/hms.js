@@ -45,6 +45,25 @@ document.addEventListener("click", function (event) {
             textEl.textContent = portalBtn.dataset.portalDescription;
         }
 
+        var selected = portalBtn.dataset.portal || "all";
+        var patientRegisterWrap = document.getElementById("js-patient-register-wrap");
+        var adminAccountNote = document.getElementById("js-admin-account-note");
+        if (patientRegisterWrap && adminAccountNote) {
+            if (selected === "admin") {
+                patientRegisterWrap.classList.add("d-none");
+                adminAccountNote.classList.remove("d-none");
+            } else {
+                patientRegisterWrap.classList.remove("d-none");
+                adminAccountNote.classList.add("d-none");
+            }
+        }
+
+        if (window.history && window.history.replaceState) {
+            var nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("portal", selected);
+            window.history.replaceState(null, "", nextUrl.toString());
+        }
+
         var emailInput = document.getElementById("id_email");
         if (emailInput) {
             emailInput.focus();

@@ -1,34 +1,78 @@
 {% extends "base.html" %}
 
-{% block title %}Staff Portal — Hospital Management System{% endblock %}
+{% block title %}Administration Portal — Hospital Management System{% endblock %}
 
 {% block content %}
 <div class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <h1 class="h3 mb-2">Staff Administration Portal</h1>
-        <p class="text-muted mb-3">
-            Signed in as <strong>{{ user.full_name }}</strong> ({{ user.email }}).
-        </p>
-        <p class="mb-3">
-            Assigned roles:
-            {% for role in roles %}
-                <span class="badge text-bg-secondary me-1">{{ role }}</span>
-            {% empty %}
-                <span class="text-muted">None</span>
-            {% endfor %}
-        </p>
-        <a class="btn btn-outline-secondary" href="{% url 'staffportal:account' %}">Account &amp; Security</a>
+    <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h1 class="h3 mb-1">Administration Portal</h1>
+            <p class="text-muted mb-2">
+                Signed in as <strong>{{ user.full_name }}</strong> ({{ user.email }}).
+            </p>
+            <div>
+                Assigned roles:
+                {% for role in roles %}
+                    <span class="badge text-bg-secondary me-1">{{ role }}</span>
+                {% empty %}
+                    <span class="text-muted">None</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            <a class="btn btn-outline-secondary" href="{% url 'staffportal:account' %}">Account &amp; Security</a>
+        </div>
     </div>
 </div>
+
+{% if summary %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted">Today's Appointments</div>
+                <div class="h3 fw-bold mb-0">{{ summary.today_total }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted">Checked In / Active</div>
+                <div class="h3 fw-bold mb-0">{{ summary.today_checked_in|add:summary.today_in_consultation }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted">Needs Reschedule</div>
+                <div class="h3 fw-bold mb-0">{{ summary.needs_reschedule_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted">Pending Leave Requests</div>
+                <div class="h3 fw-bold mb-0">{{ summary.pending_leave_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 {% if is_receptionist or is_admin %}
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
-        <h2 class="h5 mb-3">Reception Operations</h2>
+        <h2 class="h5 mb-1">Reception Operations</h2>
+        <p class="small text-muted mb-3">
+            Manage daily check-ins, walk-in registrations, bookings, reschedules, cancellations, and manual online account linking.
+        </p>
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-primary-hms" href="{% url 'staffportal:reception_queue' %}">Daily Queue</a>
-            <a class="btn btn-primary-hms" href="{% url 'staffportal:reception_patients' %}">Patient Search</a>
-            <a class="btn btn-outline-primary" href="{% url 'staffportal:reception_patient_register' %}">Register Patient</a>
+            <a class="btn btn-primary-hms" href="{% url 'staffportal:reception_patients' %}">Patient Search &amp; Booking</a>
+            <a class="btn btn-outline-primary" href="{% url 'staffportal:reception_patient_register' %}">Register Walk-in Patient</a>
             <a class="btn btn-outline-warning text-dark" href="{% url 'staffportal:reception_needs_reschedule' %}">Needs Reschedule Queue</a>
         </div>
     </div>
@@ -38,12 +82,26 @@
 {% if is_doctor %}
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
-        <h2 class="h5 mb-3">Doctor Operations</h2>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary-hms" href="{% url 'staffportal:doctor_today' %}">Today's Consultations</a>
-            <a class="btn btn-outline-primary" href="{% url 'staffportal:doctor_schedule' %}">My Schedule</a>
-            <a class="btn btn-outline-secondary" href="{% url 'staffportal:doctor_leave' %}">Request Leave</a>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-2 gap-2">
+            <h2 class="h5 mb-0">Doctor Operations</h2>
+            {% if doctor_profile %}
+                <span class="badge text-bg-light border text-dark">Today's appointments: {{ doctor_today_count }}</span>
+            {% endif %}
         </div>
+        <p class="small text-muted mb-3">
+            Conduct consultations, check patient allergy alerts, write &amp; finalise visit notes, issue prescriptions, and manage leave.
+        </p>
+        {% if doctor_profile %}
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary-hms" href="{% url 'staffportal:doctor_today' %}">Today's Consultations</a>
+                <a class="btn btn-outline-primary" href="{% url 'staffportal:doctor_schedule' %}">My Schedule</a>
+                <a class="btn btn-outline-secondary" href="{% url 'staffportal:doctor_leave' %}">Request Leave</a>
+            </div>
+        {% else %}
+            <div class="alert alert-info mb-0" role="status">
+                Your user account does not yet have a Doctor Profile linked. Ask a Hospital Admin to link your profile under Doctors &amp; Schedules.
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endif %}
@@ -51,7 +109,10 @@
 {% if is_admin %}
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
-        <h2 class="h5 mb-3">Hospital Administration</h2>
+        <h2 class="h5 mb-1">Hospital Administration</h2>
+        <p class="small text-muted mb-3">
+            Configure departments, clinicians, weekly clinic schedules, leave approvals, holidays, operational reports, and audit logs.
+        </p>
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_dashboard' %}">Admin Dashboard</a>
             <a class="btn btn-primary-hms" href="{% url 'staffportal:admin_staff_list' %}">Staff &amp; Roles</a>

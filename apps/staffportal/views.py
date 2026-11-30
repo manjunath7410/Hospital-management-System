@@ -136,14 +136,29 @@ def _safe_redirect(request, default_url_name: str, **default_kwargs):
 @staff_2fa_required
 def staff_home_view(request):
     roles = list(request.user.groups.values_list("name", flat=True))
+    is_receptionist = ROLE_RECEPTIONIST in roles
+    is_doctor = ROLE_DOCTOR in roles
+    is_admin = ROLE_HOSPITAL_ADMIN in roles
+
+    summary = get_admin_dashboard_summary() if (is_receptionist or is_admin) else None
+    doctor_profile = None
+    doctor_today_count = 0
+    if is_doctor:
+        doctor_profile = DoctorProfile.objects.filter(user=request.user).first()
+        if doctor_profile is not None:
+            doctor_today_count = list_doctor_appointments_for_date(doctor=doctor_profile).count()
+
     return render(
         request,
         "staffportal/home.html",
         {
             "roles": roles,
-            "is_receptionist": ROLE_RECEPTIONIST in roles,
-            "is_doctor": ROLE_DOCTOR in roles,
-            "is_admin": ROLE_HOSPITAL_ADMIN in roles,
+            "is_receptionist": is_receptionist,
+            "is_doctor": is_doctor,
+            "is_admin": is_admin,
+            "summary": summary,
+            "doctor_profile": doctor_profile,
+            "doctor_today_count": doctor_today_count,
         },
     )
 
