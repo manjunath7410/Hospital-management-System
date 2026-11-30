@@ -78,13 +78,14 @@ def generate_slots_for_date(
     now: datetime | None = None,
     mode: str = "online",
     busy_intervals: Iterable[tuple[datetime, datetime]] = (),
+    require_online_booking: bool = True,
 ) -> list[TimeSlot]:
     """
     Generate available slots for a doctor on a given calendar date (in hospital timezone).
 
     mode:
       - "online": enforces lead time and max window settings, and requires
-                  doctor.accepts_online_booking=True.
+                  doctor.accepts_online_booking=True when require_online_booking=True.
       - "staff_walkin": allows slots with end_at > now (including the slot currently in progress),
                         ignoring lead time and online booking toggle.
     """
@@ -94,7 +95,7 @@ def generate_slots_for_date(
     if not doctor.is_active or not doctor.department.is_active or not doctor.user.is_active:
         return []
 
-    if mode == "online" and not doctor.accepts_online_booking:
+    if mode == "online" and require_online_booking and not doctor.accepts_online_booking:
         return []
 
     tz = get_hospital_timezone()
