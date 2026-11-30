@@ -40,6 +40,10 @@ class AuditAction(models.TextChoices):
     EXCEPTION_REQUESTED = "EXCEPTION_REQUESTED", "Schedule exception requested"
     EXCEPTION_REVIEWED = "EXCEPTION_REVIEWED", "Schedule exception reviewed"
     HOLIDAY_SAVED = "HOLIDAY_SAVED", "Holiday created or deleted"
+    VISIT_NOTE_SAVED = "VISIT_NOTE_SAVED", "Visit note saved or finalised"
+    VISIT_NOTE_AMENDED = "VISIT_NOTE_AMENDED", "Visit note amended"
+    VISIT_NOTE_VIEWED = "VISIT_NOTE_VIEWED", "Visit note viewed"
+    ACCOUNT_LINKED = "ACCOUNT_LINKED", "Online account linked to patient record"
 
 
 class ImmutableAuditQuerySet(models.QuerySet):
