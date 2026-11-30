@@ -1,0 +1,12 @@
+Dear {{ patient_name }},
+
+Due to a change in Dr. {{ doctor_name }}'s schedule, your appointment needs to be rescheduled.
+
+Reference Code: {{ ref_code }}
+Doctor: Dr. {{ doctor_name }} ({{ department_name }})
+Current Scheduled Time: {{ local_start|date:"D, d M Y · H:i" }} ({{ timezone_name }})
+
+Please sign in to the Patient Portal to choose a new slot, or contact hospital reception for assistance.
+
+Regards,
+Hospital Management System

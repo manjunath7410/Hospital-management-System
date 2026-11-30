@@ -1,0 +1,12 @@
+Dear {{ patient_name }},
+
+Your appointment has been confirmed.
+
+Reference Code: {{ ref_code }}
+Doctor: Dr. {{ doctor_name }} ({{ department_name }})
+Date & Time: {{ local_start|date:"D, d M Y · H:i" }} – {{ local_end|date:"H:i" }} ({{ timezone_name }})
+
+If you need to reschedule or cancel, please sign in to the Patient Portal or contact reception at least {{ cancel_cutoff_hours }} hours beforehand.
+
+Regards,
+Hospital Management System

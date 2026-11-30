@@ -1,0 +1,10 @@
+Dear {{ patient_name }},
+
+Your appointment has been rescheduled to a new time.
+
+Reference Code: {{ ref_code }}
+Doctor: Dr. {{ doctor_name }} ({{ department_name }})
+New Date & Time: {{ local_start|date:"D, d M Y · H:i" }} – {{ local_end|date:"H:i" }} ({{ timezone_name }})
+
+Regards,
+Hospital Management System

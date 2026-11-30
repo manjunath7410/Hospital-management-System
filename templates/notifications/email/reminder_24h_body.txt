@@ -1,0 +1,12 @@
+Dear {{ patient_name }},
+
+This is a reminder for your upcoming appointment.
+
+Reference Code: {{ ref_code }}
+Doctor: Dr. {{ doctor_name }} ({{ department_name }})
+Date & Time: {{ local_start|date:"D, d M Y · H:i" }} – {{ local_end|date:"H:i" }} ({{ timezone_name }})
+
+Please arrive 10 minutes before your scheduled slot.
+
+Regards,
+Hospital Management System

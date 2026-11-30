@@ -1,0 +1,12 @@
+Dear {{ patient_name }},
+
+Your appointment has been cancelled.
+
+Reference Code: {{ ref_code }}
+Doctor: Dr. {{ doctor_name }} ({{ department_name }})
+Originally Scheduled: {{ local_start|date:"D, d M Y · H:i" }} ({{ timezone_name }})
+
+If you wish to book a new appointment, please visit the Patient Portal or contact reception.
+
+Regards,
+Hospital Management System

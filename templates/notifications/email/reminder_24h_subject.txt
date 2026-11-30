@@ -1,0 +1,1 @@
+Appointment Reminder: Tomorrow ({{ ref_code }}) — Hospital Management System

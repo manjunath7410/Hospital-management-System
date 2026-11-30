@@ -1,0 +1,1 @@
+Appointment Confirmed ({{ ref_code }}) — Hospital Management System

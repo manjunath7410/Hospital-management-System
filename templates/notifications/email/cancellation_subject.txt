@@ -1,0 +1,1 @@
+Appointment Cancelled ({{ ref_code }}) — Hospital Management System
