@@ -58,7 +58,7 @@
                         <p class="small hms-portal-card-text">
                             Administration accounts cannot be self-registered online. On a brand-new server, provision the first Hospital Admin from the server CLI:
                         </p>
-                        <pre class="bg-black text-info p-2 rounded small mb-0"><code>python manage.py create_hospital_admin</code></pre>
+                        <pre class="bg-black text-info p-2 rounded small mb-0 text-wrap text-break user-select-all"><code>python manage.py create_hospital_admin</code></pre>
                     </div>
                     <a class="btn hms-portal-btn w-100 mt-3" href="{% url 'portal:home' %}">
                         Back to Home
@@ -69,7 +69,7 @@
 
         {% if is_dev %}
         <div class="row justify-content-center">
-            <div class="col-12 col-lg-10">
+            <div class="col-12">
                 <div class="hms-auth-panel p-4">
                     <h2 class="h6 fw-bold text-white mb-2">Local Development Mode Notice</h2>
                     <p class="small hms-section-subtitle mb-2">
