@@ -272,5 +272,48 @@ def test_common_login_portal_selection_and_unified_home():
         assert "2FA Protected" not in html
         if register_hidden:
             assert 'id="js-patient-register-wrap" class="d-none"' in html
+            assert reverse("accounts:first_time_admin") in html
         else:
             assert 'id="js-patient-register-wrap" class=""' in html
+
+
+@pytest.mark.django_db
+def test_first_time_admin_signin_page_and_cli_command(settings):
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    from apps.accounts.roles import ROLE_HOSPITAL_ADMIN
+
+    client = Client()
+    settings.DEBUG = False
+    resp_prod = client.get(reverse("accounts:first_time_admin"))
+    assert resp_prod.status_code == 200
+    assert "First-Time Administration Sign In" in resp_prod.content.decode()
+    assert "Local Development Mode Notice" not in resp_prod.content.decode()
+
+    settings.DEBUG = True
+    resp_dev = client.get(reverse("accounts:first_time_admin"))
+    assert resp_dev.status_code == 200
+    assert "Local Development Mode Notice" in resp_dev.content.decode()
+
+    with pytest.raises(CommandError):
+        call_command(
+            "create_hospital_admin",
+            email="badadmin@example.com",
+            full_name="Bad Admin",
+            password="short",
+        )
+
+    call_command(
+        "create_hospital_admin",
+        email="firstadmin@example.com",
+        full_name="First Admin",
+        phone="+919800001122",
+        password="VeryStrongAdminPass!2026",
+    )
+    admin_user = User.objects.get(email="firstadmin@example.com")
+    assert admin_user.is_staff is True
+    assert admin_user.groups.filter(name=ROLE_HOSPITAL_ADMIN).exists()
+    assert AuditLog.objects.filter(
+        action=AuditAction.ROLE_CHANGED, object_id=str(admin_user.id)
+    ).exists()

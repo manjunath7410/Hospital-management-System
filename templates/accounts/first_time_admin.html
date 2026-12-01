@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}First-Time Administration Sign In — Hospital Management System{% endblock %}
+
+{% block body_class %}d-flex flex-column min-vh-100 hms-dark-shell{% endblock %}
+
+{% block main %}
+<main id="main-content" class="flex-grow-1 hms-portal-hub py-4 py-md-5" tabindex="-1">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <span class="hms-shield-emblem" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </span>
+            </div>
+            <h1 class="h2 fw-bold text-white mb-2">First-Time Administration Sign In</h1>
+            <p class="hms-section-subtitle mb-0">
+                Choose the option below that matches how your Receptionist, Doctor, or Hospital Admin account was set up.
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center mb-4">
+            <div class="col-12 col-md-4">
+                <div class="hms-portal-card hms-portal-card--staff h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h2 class="h5 fw-bold text-white mb-2">1. Received Account Credentials</h2>
+                        <p class="small hms-portal-card-text">
+                            If a Hospital Admin created your account at <strong>Staff &amp; Roles</strong>, sign in with your email and temporary password.
+                            The system automatically opens <strong>2FA QR Setup</strong> on your first login.
+                        </p>
+                    </div>
+                    <a class="btn hms-btn-gradient w-100 mt-3" href="{% url 'accounts:login' %}?portal=admin">
+                        Sign In &amp; Set Up 2FA
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="hms-portal-card hms-portal-card--patient h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h2 class="h5 fw-bold text-white mb-2">2. Need to Set or Reset Password</h2>
+                        <p class="small hms-portal-card-text">
+                            If your account was created for you without a password you remember, request a single-use password reset link to your hospital email.
+                        </p>
+                    </div>
+                    <a class="btn hms-portal-btn w-100 mt-3" href="{% url 'accounts:password_reset' %}">
+                        Reset / Set Password
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="hms-portal-card hms-portal-card--staff h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h2 class="h5 fw-bold text-white mb-2">3. Fresh Hospital Deployment</h2>
+                        <p class="small hms-portal-card-text">
+                            Administration accounts cannot be self-registered online. On a brand-new server, provision the first Hospital Admin from the server CLI:
+                        </p>
+                        <pre class="bg-black text-info p-2 rounded small mb-0"><code>python manage.py create_hospital_admin</code></pre>
+                    </div>
+                    <a class="btn hms-portal-btn w-100 mt-3" href="{% url 'portal:home' %}">
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if is_dev %}
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="hms-auth-panel p-4">
+                    <h2 class="h6 fw-bold text-white mb-2">Local Development Mode Notice</h2>
+                    <p class="small hms-section-subtitle mb-2">
+                        This notice appears only when <code>DEBUG=True</code>. After seeding local data (<code>python manage.py seed_demo</code>) or provisioning a local admin, sign in at <strong>Administration Portal</strong> and complete TOTP verification using your authenticator app or backup codes.
+                    </p>
+                    <a class="small hms-link-light" href="{% url 'accounts:login' %}?portal=admin">Return to Administration Portal Sign In</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

@@ -1,5 +1,6 @@
 """Thin authentication, registration, verification, and 2FA views."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
@@ -135,6 +136,20 @@ def login_view(request):
             "next": request.GET.get("next", ""),
             "selected_portal": selected_portal,
         },
+    )
+
+
+@require_GET
+def first_time_admin_signin_view(request):
+    """Explain first-time Administration Portal sign-in, 2FA enrollment, and initial setup."""
+    if request.user.is_authenticated:
+        if is_staff_user(request.user):
+            return redirect("staffportal:home")
+        return redirect("portal:dashboard")
+    return render(
+        request,
+        "accounts/first_time_admin.html",
+        {"is_dev": bool(settings.DEBUG)},
     )
 
 

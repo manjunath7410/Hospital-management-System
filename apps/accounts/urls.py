@@ -12,6 +12,7 @@ urlpatterns = [
     path("verify-email/resend/", views.resend_verification_view, name="resend_verification"),
     path("verify-email/<uidb64>/<token>/", views.verify_email_view, name="verify_email"),
     path("login/", views.login_view, name="login"),
+    path("first-time-signin/", views.first_time_admin_signin_view, name="first_time_admin"),
     path("logout/", views.logout_view, name="logout"),
     path("password-reset/", views.password_reset_view, name="password_reset"),
     path("password-reset/done/", views.password_reset_done_view, name="password_reset_done"),

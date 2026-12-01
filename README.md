@@ -67,8 +67,9 @@ docker compose up -d db --wait
 
 ```powershell
 python manage.py migrate
-python manage.py createsuperuser
-python manage.py seed_demo      # optional: fictional demo data (refuses DEBUG=False)
+python manage.py create_hospital_admin   # creates initial Hospital Admin for /login/?portal=admin
+python manage.py createsuperuser         # optional technical superuser
+python manage.py seed_demo               # optional: fictional demo data (refuses DEBUG=False)
 python manage.py runserver
 ```
 

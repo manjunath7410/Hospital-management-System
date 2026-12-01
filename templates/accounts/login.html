@@ -113,8 +113,8 @@
                         <span id="js-patient-register-wrap" class="{% if selected_portal == 'admin' %}d-none{% endif %}">
                             <a class="hms-link-light" href="{% url 'accounts:register' %}">New patient? Create account</a>
                         </span>
-                        <span id="js-admin-account-note" class="hms-section-subtitle {% if selected_portal != 'admin' %}d-none{% endif %}">
-                            Administration accounts are provisioned by a Hospital Admin.
+                        <span id="js-admin-account-note" class="{% if selected_portal != 'admin' %}d-none{% endif %}">
+                            <a class="hms-link-light" href="{% url 'accounts:first_time_admin' %}">First-time sign in? Setup options</a>
                         </span>
                     </div>
                 </div>
